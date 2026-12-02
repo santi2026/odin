@@ -21,7 +21,7 @@ function tcItems(){
   return items.sort((a,b)=>a.rank-b.rank||a.targetAt-b.targetAt);
 }
 const TC_FLOAT_KEY='odin-time-control-v1';
-const TC_FLOAT_MODULES={alarms:'Alarmas',timer:'Temporizador',stopwatch:'Cronómetro',focus:'Concentración',countdowns:'Cuentas atrás'};
+const TC_FLOAT_MODULES={alarms:'Alarmas',countdowns:'Cuentas atrás',timer:'Temporizador',stopwatch:'Cronómetro',focus:'Concentración'};
 function tcNormalizeModuleOrder(order){const known=Object.keys(TC_FLOAT_MODULES);return [...new Set([...(Array.isArray(order)?order.filter(id=>known.includes(id)):[]),...known])];}
 function tcMoveModule(order,id,direction){const next=tcNormalizeModuleOrder(order),index=next.indexOf(id),target=index+direction;if(index>=0&&[-1,1].includes(direction)&&target>=0&&target<next.length)[next[index],next[target]]=[next[target],next[index]];return next;}
 const TC_FLOAT_DEFAULTS={size:'normal',clockStyle:'digital-simple',timer:true,stopwatch:true,focus:true,alarms:true,countdowns:true};
