@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {decodeSecret,parseSecret,prepareSecret,generateCode,timing} from '../preview-authenticator/totp-core.js';
+// RFC 6238, Appendix B: SHA-1 vectors, truncated to six digits.
+const secret='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',key=await prepareSecret(secret);
+assert.equal(key.extractable,false);
+for(const [seconds,expected] of [[59,'287082'],[1111111109,'081804'],[1111111111,'050471'],[1234567890,'005924'],[2000000000,'279037'],[20000000000,'353130']])assert.equal(await generateCode(key,seconds*1000),expected);
+assert.equal(new TextDecoder().decode(decodeSecret(secret)),'12345678901234567890');
+assert.deepEqual(decodeSecret('my======'),new Uint8Array([102]));
+assert.deepEqual(parseSecret('gez dgnbv\ngy3tqojqgez dgnbvgy3tqojq'),decodeSecret(secret));
+assert.deepEqual(parseSecret(`otpauth://totp/Demo?secret=${secret}&digits=6&period=30&algorithm=SHA1`),decodeSecret(secret));
+for(const invalid of ['', 'ABC01!', 'MZ======', 'A', 'MY=', 'otpauth://hotp/Demo?secret='+secret,'otpauth://totp/Demo?secret='+secret+'&digits=8','otpauth://totp/Demo?secret='+secret+'&period=60','otpauth://totp/Demo?secret='+secret+'&algorithm=SHA256','otpauth://totp/Demo?secret='+secret+'&secret='+secret])assert.throws(()=>parseSecret(invalid));
+assert.equal(timing(30000).seconds,30);assert.equal(timing(29999).seconds,1);assert.throws(()=>timing(-1));
+// Exercise the actual UI handlers: generating, copying, invalidating and clearing.
+const nodes=new Map(),events={},copied=[];let interval;
+const node=selector=>{if(!nodes.has(selector))nodes.set(selector,{value:'',textContent:'',disabled:false,hidden:false,type:'password',handlers:{},addEventListener(name,fn){this.handlers[name]=fn;},setAttribute(){},focus(){}});return nodes.get(selector);};
+const document={hidden:false,querySelector:node,addEventListener:(name,fn)=>events[name]=fn};
+const window={addEventListener:(name,fn)=>events[name]=fn,setInterval:fn=>{interval=fn;}};
+const context=vm.createContext({document,window,navigator:{clipboard:{writeText:async text=>copied.push(text)}},prepareSecret,generateCode:k=>generateCode(k,59000),timing:()=>timing(59000)});
+const source=(await readFile(new URL('../preview-authenticator/authenticator.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');vm.runInContext(source,context);
+node('#totp-secret').value=secret;await node('#totp-form').handlers.submit({preventDefault(){}});
+assert.equal(node('#totp-code').textContent,'287 082');await node('#totp-copy').handlers.click();assert.deepEqual(copied,['287082']);
+node('#totp-secret').handlers.input();assert.equal(node('#totp-code').textContent,'••• •••');assert.equal(node('#totp-copy').disabled,true);
+await node('#totp-copy').handlers.click();assert.equal(copied.length,1);
+node('#totp-secret').value=secret;const pending=node('#totp-form').handlers.submit({preventDefault(){}});node('#totp-clear').handlers.click();await pending;
+assert.equal(node('#totp-code').textContent,'••• •••','Late generation cannot restore a cleared code');assert.equal(node('#totp-secret').value,'');
+node('#totp-secret').value=secret;await node('#totp-form').handlers.submit({preventDefault(){}});events.pagehide();assert.equal(node('#totp-copy').disabled,true);assert.equal(node('#totp-secret').value,'');
+await interval();assert.equal(node('#totp-code').textContent,'••• •••');
+assert.ok(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest/.test(source),'Authenticator must not persist or transmit the key');
+console.log('AUTHENTICATOR_TESTS=PASS');

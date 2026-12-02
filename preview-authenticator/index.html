@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Genera códigos TOTP de seis dígitos en tu navegador. Sin guardar claves ni cuentas.">
+  <meta name="referrer" content="no-referrer">
+  <title>Autenticador TOTP · ODÍN</title>
+  <link rel="icon" href="/logo.ico"><link rel="stylesheet" href="/src/styles/global.css?v=authenticator-1">
+  <link rel="stylesheet" href="/preview-authenticator/authenticator.css?v=1">
+  <link rel="stylesheet" href="/theme-light/preview-authenticator.css?v=6" data-odin-theme-style>
+  <link rel="stylesheet" href="/theme.css?v=6" data-odin-theme-style>
+  <link rel="stylesheet" href="/master-alert.css?v=3" data-master-alert-style>
+  <script src="/theme.js?v=5"></script>
+</head><body class="tool-page authenticator-body">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header"><a class="brand" href="/preview-home/" aria-label="ODÍN, volver a la portada"><span class="brand-mark" aria-hidden="true">✦</span><span>ODÍN</span></a><nav aria-label="Navegación de la herramienta"><a href="/preview-home/#herramientas">Catálogo</a></nav></header>
+  <main id="contenido" class="auth-page">
+    <header class="auth-heading"><p class="eyebrow">U22 · DIGITAL</p><h1>Autenticador TOTP</h1><p>Tu clave de configuración. Seis dígitos. Todo en tu navegador.</p><span class="auth-local">LOCAL · SIN GUARDAR CLAVES</span></header>
+    <div class="auth-layout">
+      <section class="auth-panel" aria-labelledby="auth-input-title">
+        <p class="eyebrow">CLAVE DEL SERVICIO</p><h2 id="auth-input-title">Genera tu código</h2>
+        <form id="totp-form" autocomplete="off">
+          <label for="totp-secret">Clave secreta de configuración</label>
+          <div class="auth-secret-row"><input id="totp-secret" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="2048" aria-describedby="totp-secret-help" required><button id="totp-reveal" type="button" aria-pressed="false" aria-controls="totp-secret">Mostrar</button></div>
+          <p id="totp-secret-help" class="auth-muted">Pega la clave Base32 que entrega el servicio al configurar su autenticador. También puedes pegar un enlace otpauth compatible. No introduzcas tu contraseña de acceso.</p>
+          <div class="auth-actions"><button id="totp-generate" class="auth-primary" type="submit">Generar código</button><button id="totp-clear" type="button">Limpiar</button><button id="totp-example" type="button">Ejemplo</button></div>
+        </form>
+        <p id="totp-demo-note" class="auth-muted" hidden>Ejemplo público de prueba. Este código no permite acceder a ninguna cuenta.</p>
+        <p id="totp-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="auth-panel auth-output" aria-labelledby="auth-code-title">
+        <p class="eyebrow" id="auth-code-title">CÓDIGO TEMPORAL</p>
+        <output id="totp-code" aria-label="Código de verificación">••• •••</output>
+        <progress id="totp-progress" max="30" value="0" aria-label="Tiempo restante del código"></progress>
+        <p id="totp-remaining">El código cambia cada 30 segundos</p>
+        <button id="totp-copy" type="button" disabled>Copiar código</button>
+        <small>6 dígitos · 30 segundos · SHA-1</small>
+      </section>
+    </div>
+    <section class="auth-panel auth-help" aria-labelledby="auth-help-title"><h2 id="auth-help-title">Cómo utilizarlo</h2><ol><li>En la seguridad del servicio, activa la verificación en dos pasos y elige una aplicación autenticadora.</li><li>Busca «No puedo escanear el QR» o «Introducir clave manualmente» y pega esa clave aquí.</li><li>Pulsa Generar y utiliza los seis dígitos antes de que termine la cuenta atrás.</li></ol><p>La clave se utiliza solo mientras esta página está abierta: no se añade a cuentas, historial ni copias de seguridad. Al limpiar, salir o recargar tendrás que introducirla de nuevo.</p><p>Si un código no funciona, comprueba que la fecha y hora del dispositivo estén sincronizadas y que el servicio utilice TOTP de seis dígitos, SHA-1 y 30 segundos. Esto no sustituye los SMS, las aprobaciones por notificación ni las passkeys.</p><p>Algoritmo basado en el <a href="https://www.rfc-editor.org/rfc/rfc6238.html" target="_blank" rel="noopener noreferrer">estándar TOTP</a>. Una palabra cualquiera puede parecer una clave, pero solo la clave configurada por el servicio genera sus códigos.</p></section>
+  </main>
+  <script type="module" src="/preview-authenticator/authenticator.js?v=1"></script>
+  <script type="module" src="/global-timer.js?v=master-reminder-4"></script>
+  <script type="module" src="/time-center.js?v=master-reminder-4"></script>
+</body></html>

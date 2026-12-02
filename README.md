@@ -4,7 +4,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 
 - Producción: <https://odin.santiagosanz.info/>
 - Publicación: GitHub → Cloudflare Pages
-- Catálogo: 21 herramientas disponibles, numeradas de U01 a U21
+- Catálogo: 22 herramientas disponibles, numeradas de U01 a U22
 - Administración: acceso independiente desde la cabecera; no forma parte del catálogo ni recibe número U
 
 ## Herramientas
@@ -32,6 +32,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 | U19 | Mi IP | Digital |
 | U20 | Calculadora | Cálculo |
 | U21 | Zodiacos y tradiciones | Tiempo |
+| U22 | Autenticador TOTP | Digital |
 
 La fuente única del orden, numeración, categorías, rutas y textos es `catalog-data.json`. No se deben mantener listas paralelas.
 

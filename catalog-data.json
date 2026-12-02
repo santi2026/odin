@@ -106,6 +106,20 @@
       "id": "U21", "order": 21, "slug": "zodiacos-tradiciones", "category": "Tiempo", "name": "Zodiacos y tradiciones",
       "description": "Consulta ambos zodiacos, la fase lunar y las tradiciones asociadas a una fecha.", "status": "available", "href": "/preview-zodiac/", "cover": "zodiac", "icon": "♏", "featured": false,
       "preview": "<div class=\"zodiac-cover\"><div><span>♏</span><b>Escorpio</b><small>Agua · Fijo</small></div><i>＋</i><div><span>羊</span><b>Cabra</b><small>Tierra · Yin</small></div></div>"
+    },
+    {
+      "id": "U22",
+      "order": 22,
+      "slug": "autenticador-totp",
+      "category": "Digital",
+      "name": "Autenticador TOTP",
+      "description": "Genera códigos de seis dígitos con tu clave de configuración, sin guardarla ni crear cuentas.",
+      "status": "available",
+      "href": "/preview-authenticator/",
+      "cover": "authenticator",
+      "icon": "◷",
+      "featured": false,
+      "preview": "<div class=\"auth-cover-ui\"><small>CÓDIGO TEMPORAL</small><b>123 456</b><div><i></i></div><span>◷ 30 segundos · Solo en tu navegador</span></div>"
     }
   ]
 }

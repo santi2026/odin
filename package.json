@@ -18,7 +18,9 @@
     "check": "astro check",
     "preview": "astro preview",
     "test:theme": "node scripts/test-theme.mjs",
-    "test:master-alert": "node scripts/test-master-alert.mjs"
+    "test:master-alert": "node scripts/test-master-alert.mjs",
+    "test:authenticator": "node scripts/test-authenticator.mjs",
+    "preview:static": "npm run build:static && astro preview --host 127.0.0.1 --port 4176"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
