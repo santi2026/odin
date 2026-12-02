@@ -12,10 +12,12 @@ Recordar en permite elegir entre 5 y 30 minutos, y seleccionar/probar otro sonid
 
 La coordinación entre pestañas utiliza un bloqueo compartido del navegador y un propietario temporal del aviso. Solo ese propietario muestra/reproduce la alerta; el centro flotante abierto tiene preferencia. Hay una protección con caducidad para navegadores sin Web Locks.
 
-Si el centro flotante ya existe, se conserva su contenido y configuración y se sustituye temporalmente por la alerta. Al acabar, vuelve su contenido anterior. Una ventana abierta expresamente desde la alerta se cierra al parar, aplazar o caducar. Si se cierra manualmente mientras hay un aviso, este permanece pendiente y puede recuperarse en la página de ODÍN.
+Si el centro flotante ya existe, se conserva su contenido y configuración y se sustituye temporalmente por la alerta. Al acabar, vuelve su contenido anterior. Una ventana abierta expresamente desde la alerta se cierra al parar o caducar. Al aplazar permanece abierta y vuelve al centro flotante, con la tarjeta fija del recordatorio en primera posición. Si se cierra manualmente mientras hay un aviso, este permanece pendiente y puede recuperarse en la página de ODÍN.
 
 El navegador exige una acción del usuario para abrir Picture-in-Picture y para cambiar su tamaño. Por eso, cuando no hay flotante se muestra una alerta dentro de ODÍN, con un botón para abrir el centro flotante. En un flotante ya abierto, el botón de ampliar solicita un tamaño mayor. La apertura, posición, foco y dimensiones efectivas de la ventana exterior siguen sujetos al navegador. No se simula una apertura automática garantizada fuera del navegador.
 
 El aviso funciona en Noche y Día. El selector de sonido y Recordar en comparten columna; Probar y los minutos ocupan la columna derecha, y Parar utiliza todo el ancho.
 
 Validación: `npm run test:master-alert`, `npm run test:time-control`, `npm run test:countdown`, `npm run build` y `npm run build:static`.
+
+La tarjeta del aviso pendiente permanece visible durante el aplazamiento en el Centro de tiempo y en el flotante, por encima del reloj y de los módulos configurables. Permite consultar la cuenta atrás y parar el recordatorio desde cualquiera de las vistas, con protección frente a controles de un aviso anterior. No tiene selector para ocultarla ni controles de orden.

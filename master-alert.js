@@ -17,9 +17,12 @@ export function withMasterLock(callback,{ifAvailable=false}={}){
   try{return Promise.resolve(callback());}finally{if(read(LOCK_KEY)?.owner===owner)localStorage.removeItem(LOCK_KEY);}
 }
 function saveMaster(value){
-  if(value){const serialized=JSON.stringify(value);if(localStorage.getItem(MASTER_KEY)!==serialized)localStorage.setItem(MASTER_KEY,serialized);}
-  else localStorage.removeItem(MASTER_KEY);
+  const previous=localStorage.getItem(MASTER_KEY),next=value?JSON.stringify(value):null;
+  if(previous===next)return;
+  if(next)localStorage.setItem(MASTER_KEY,next);else localStorage.removeItem(MASTER_KEY);
+  window.dispatchEvent(new Event('odin:master-alert-updated'));
 }
+export function stopMasterAlert(id){return withMasterLock(()=>{const master=activeMaster(read(MASTER_KEY));if(master?.id!==id)return false;stopMasterSound();saveMaster(null);renderMasterViews();return true;});}
 // Called only inside the same lock as source completion/scheduling changes.
 export function submitMasterAlert(event){saveMaster(receiveMaster(read(MASTER_KEY),event));}
 
@@ -78,7 +81,7 @@ function hideView(view){
   if(view.originalSize){try{view.host.resizeTo(view.originalSize.width,view.originalSize.height);}catch{}view.originalSize=null;}
   view.alertId='';
   // The user-created centre remains. Only a window opened for this alert closes.
-  if(view.ephemeral)view.host.close();
+  if(view.ephemeral&&!activeMaster(read(MASTER_KEY)))view.host.close();
 }
 export function registerMasterFloat(doc,root,host,{ephemeral=false}={}){
   if(floating)views.delete(floating);

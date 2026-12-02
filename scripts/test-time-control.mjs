@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import {MASTER_KEY,activeMaster,masterTiming,snoozeMaster,receiveMaster} from '../master-alert-core.js';
 import {applySections,buildBackup,readSection,resetSections} from '../preview-admin/admin-core.js';
 
 const values=new Map();
@@ -9,7 +10,7 @@ const events=[];
 const windowMock={dispatchEvent:event=>events.push(event.type),addEventListener(){}};
 const documentMock={querySelector:()=>null};
 const source=(await readFile(new URL('../time-center.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');
-const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console});
+const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console,MASTER_KEY,activeMaster,masterTiming});
 vm.runInContext(`${source}\nglobalThis.toggle=tcToggleTimer;globalThis.openNavigation=tcOpenNavigation;`,context);
 
 const now=Date.now();
@@ -43,4 +44,13 @@ applySections(storage,orderedBackup.secciones,['centro_tiempo']);
 assert.deepEqual(readSection(storage,'centro_tiempo'),orderedPreferences);
 assert.deepEqual(array(context.preferences().order),orderedPreferences.order);
 assert.equal(context.preferences().timer,false,'Hidden modules retain their position after restoring');
+vm.runInContext('globalThis.reminder=tcReminderState;',context);
+const alert=receiveMaster(null,{id:'snooze-test',title:'Reunión',source:'Alarma',dueAt:now},now);
+storage.setItem(MASTER_KEY,JSON.stringify(snoozeMaster(alert,5,'bell',now)));
+let reminder=context.reminder(now+60000);
+assert.equal(reminder.waiting,true);assert.equal(reminder.remaining,240000);assert.equal(reminder.title,'Reunión');
+assert.equal(context.reminder(now+300000).waiting,false,'Reminder remains available when the delay expires');
+assert.equal(context.reminder(now+600000),null,'Expired reminder is removed');
+storage.removeItem(MASTER_KEY);assert.equal(context.reminder(now),null);
+assert.ok(!array(context.normalizeOrder(['reminder'])).includes('reminder'),'Fixed reminder cannot be configured or reordered as a module');
 console.log('TIME_CONTROL_TESTS=PASS');

@@ -25,7 +25,7 @@ storage.setItem('odin-appearance-v1','broken');window.odinTheme.refresh();assert
 for(const folder of (await readdir(new URL('../',import.meta.url))).filter(name=>name==='preview'||name.startsWith('preview-'))){
   const html=await readFile(new URL(`../${folder}/index.html`,import.meta.url),'utf8');
   const head=html.slice(0,html.indexOf('</head>'));
-  const palette=head.indexOf(`/theme-light/${folder}.css?v=4`),control=head.indexOf('/theme.css?v=4'),script=head.indexOf('/theme.js?v=3');
+  const palette=head.indexOf(`/theme-light/${folder}.css?v=5`),control=head.indexOf('/theme.css?v=5'),script=head.indexOf('/theme.js?v=4');
   assert.ok(palette>=0&&control>palette&&script>control,`${folder}: theme styles must load before the first paint`);
   assert.ok(!/\b(async|defer)\b/.test(head.slice(head.lastIndexOf('<script',script),head.indexOf('</script>',script))),`${folder}: apply theme synchronously`);
 }

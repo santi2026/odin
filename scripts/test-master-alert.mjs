@@ -48,7 +48,7 @@ class TestDate extends Date{static now(){return clock;}}
 const locks={request:async(_name,_options,fn)=>fn({name:'odin-master-alert'})};
 class TestAudio{state='running';currentTime=0;resume(){return Promise.resolve();}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){return this;},disconnect(){}};}createOscillator(){return {frequency:{setValueAtTime(){}},connect:node=>node,start(){plays++;},stop(){},disconnect(){}};}}
 const runtime=(await readFile(new URL('../master-alert.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'').replace(/export /g,'');
-function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){}},Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,soundChoice,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;',context);return context;}
+function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){},dispatchEvent(){}},Event,Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,soundChoice,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;globalThis.stop=stopMasterAlert;globalThis.hide=hideView;',context);return context;}
 const first=makeRuntime('first'),second=makeRuntime('second');
 await first.cycle(()=>first.submit(event));const firstSounds=plays;assert.ok(firstSounds>0);
 await second.cycle();assert.equal(plays,firstSounds,'A second tab cannot replay the same sound slot');
@@ -58,4 +58,14 @@ clock=now+4*minute+1000;await second.cycle();const resumedSounds=plays;assert.ok
 await first.cycle();assert.equal(plays,resumedSounds,'Recovery plays only once');
 clock=now+ALERT_LIFETIME;await second.cycle();assert.equal(storage.getItem(MASTER_KEY),null,'Expired temporary state is deleted');
 const timerSource=await readFile(new URL('../preview-timer/timer.js',import.meta.url),'utf8');assert.ok(!timerSource.includes('AudioContext'),'Tools no longer own an independent audio engine');
+clock=now;
+storage.setItem(MASTER_KEY,JSON.stringify(snoozeMaster(receiveMaster(null,event,clock),5,'bell',clock)));
+let closed=0;
+first.hide({panel:{hidden:false},content:{hidden:true},wasHidden:false,kind:'floating',doc:{body:{classList:{remove(){}}}},ephemeral:true,host:{close(){closed++;}}});
+assert.equal(closed,0,'Snoozing must keep the alert-created floating window open to display the countdown');
+assert.equal(await second.stop('stale-id'),false,'A stale control cannot cancel a different alert');
+assert.ok(storage.getItem(MASTER_KEY));
+assert.equal(await second.stop(event.id),true,'A postponed reminder can be stopped from another tab');
+assert.equal(storage.getItem(MASTER_KEY),null);
+const afterStop=plays;clock+=6*minute;await first.cycle();assert.equal(plays,afterStop,'Stopped snooze never rings later');
 console.log('MASTER_ALERT_TESTS=PASS');
