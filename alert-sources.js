@@ -1,6 +1,6 @@
 import {nextOccurrence,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2';
 import {dueGeneralEvents,isGeneralEventEnabled} from '/countdown-general.js?v=1';
-import {runMasterCycle,submitMasterAlert,withMasterLock,previewMasterSound} from './master-alert.js?v=2';
+import {runMasterCycle,submitMasterAlert,withMasterLock,previewMasterSound} from './master-alert.js?v=3';
 
 const TIMER_KEY='odin-timer-v1',ALARMS_KEY='odin-alarms-v1',FOCUS_KEY='odin-focus-v1';
 const read=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};

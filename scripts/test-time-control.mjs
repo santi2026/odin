@@ -53,4 +53,15 @@ assert.equal(context.reminder(now+300000).waiting,false,'Reminder remains availa
 assert.equal(context.reminder(now+600000),null,'Expired reminder is removed');
 storage.removeItem(MASTER_KEY);assert.equal(context.reminder(now),null);
 assert.ok(!array(context.normalizeOrder(['reminder'])).includes('reminder'),'Fixed reminder cannot be configured or reordered as a module');
+vm.runInContext('globalThis.openFloat=tcOpenFloat;globalThis.mountReminder=tcMountReminder;',context);
+let focused=0,opened=0;
+windowMock.documentPictureInPicture={window:{closed:false,focus(){focused++;}},requestWindow(){throw new Error('Must reuse the existing floating window');}};
+await context.openFloat();assert.equal(focused,1,'An existing floating window is focused, not replaced');
+delete windowMock.documentPictureInPicture;
+windowMock.open=()=>{opened++;return {closed:false,focus(){focused++;}};};
+await context.openFloat();await context.openFloat();assert.equal(opened,1,'Popup fallback is reused without a reload');
+vm.runInContext('tcOpenFloat=()=>{globalThis.openRequests=(globalThis.openRequests||0)+1;return Promise.resolve();};',context);
+function reminderFixture(){const createdButtons=[],nodes=new Map();const section={setAttribute(){},insertBefore(){},querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{hidden:false,addEventListener(){}});return nodes.get(selector);}};return {createdButtons,doc:{createElement(tag){if(tag==='section')return section;const button={addEventListener(name,fn){this[name]=fn;}};createdButtons.push(button);return button;}},parent:{insertBefore(){}}};}
+const internal=reminderFixture();context.mountReminder(internal.doc,internal.parent,null,{allowFloating:true});assert.equal(internal.createdButtons.length,1);internal.createdButtons[0].click();assert.equal(context.openRequests,1,'Internal reminder exposes a direct action to open the floating window');
+const floating=reminderFixture();context.mountReminder(floating.doc,floating.parent,null);assert.equal(floating.createdButtons.length,0,'A reminder already in the floating window does not offer a duplicate opening action');
 console.log('TIME_CONTROL_TESTS=PASS');

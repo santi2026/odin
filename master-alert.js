@@ -48,7 +48,7 @@ export function previewMasterSound(choice){
   playMasterSound(soundChoice(choice));
 }
 
-function addStyles(doc){const existing=doc.querySelector('[data-master-alert-style]');if(existing)return existing;const link=doc.createElement('link');link.rel='stylesheet';link.href='/master-alert.css?v=1';link.dataset.masterAlertStyle='';link.addEventListener('load',renderMasterViews,{once:true});doc.head.append(link);return link;}
+function addStyles(doc){const existing=doc.querySelector('[data-master-alert-style]');if(existing)return existing;const link=doc.createElement('link');link.rel='stylesheet';link.href='/master-alert.css?v=2';link.dataset.masterAlertStyle='';link.addEventListener('load',renderMasterViews,{once:true});doc.head.append(link);return link;}
 function makeView(doc,root,kind){
   const styles=addStyles(doc),panel=doc.createElement('section');panel.className=`am-view am-${kind}`;panel.hidden=true;panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Aviso maestro de ODÍN');panel.tabIndex=-1;
   panel.innerHTML=`<div class="am-panel"><header class="am-header"><span><b>✦ ODÍN</b> / Centro de tiempo</span><button class="am-open" type="button" title="Abrir centro flotante" aria-label="Abrir centro flotante">↗</button></header><div class="am-body"><div class="am-source"><span data-source></span><time></time></div><h2></h2><div class="am-count"><span data-next-label>Volverá a sonar en</span><strong data-next></strong></div><div class="am-progress" aria-hidden="true"><i></i></div><div class="am-timing"><span data-attempt></span><span>Se detendrá en <b data-expiry></b></span></div><label class="am-sound-label">Sonido al volver a avisar</label><div class="am-control-row"><select class="am-sound" aria-label="Sonido del recordatorio">${Object.entries(ALERT_SOUNDS).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select><button class="am-preview" type="button">♪ Probar</button></div><small class="am-sound-note"></small><div class="am-control-row am-reminder"><button class="am-snooze" type="button">◷ Recordar en</button><select class="am-minutes" aria-label="Minutos de aplazamiento">${[5,10,15,20,25,30].map(value=>`<option value="${value}">${value} minutos</option>`).join('')}</select></div><button class="am-stop" type="button">■ Parar</button><p class="am-audio-note" hidden>El navegador necesita una pulsación para activar el sonido. <button class="am-enable" type="button">Activar sonido</button></p></div></div>`;
@@ -115,7 +115,7 @@ export function renderMasterViews(){
     panel.querySelector('[data-attempt]').textContent=`Aviso ${timing.slot+1} de 5`;
     panel.querySelector('.am-progress i').style.width=`${Math.max(0,Math.min(100,timing.expiresIn/3000))}%`;
     panel.querySelector('.am-audio-note').hidden=audio?.state==='running';
-    const open=panel.querySelector('.am-open');open.hidden=view.kind==='overlay'&&!window.odinOpenTimeFloat;open.title=view.kind==='floating'?'Ampliar ventana':'Abrir centro flotante';open.setAttribute('aria-label',open.title);
+    const open=panel.querySelector('.am-open');open.hidden=view.kind==='overlay'&&!window.odinOpenTimeFloat;open.title=view.kind==='floating'?'Ampliar ventana':'Abrir centro flotante';open.setAttribute('aria-label',open.title);open.textContent=view.kind==='floating'?'↗ Ampliar':'↗ Abrir flotante';
   }
 }
 export async function runMasterCycle(detect=()=>{}){

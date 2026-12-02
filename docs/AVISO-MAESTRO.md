@@ -21,3 +21,5 @@ El aviso funciona en Noche y Día. El selector de sonido y Recordar en comparten
 Validación: `npm run test:master-alert`, `npm run test:time-control`, `npm run test:countdown`, `npm run build` y `npm run build:static`.
 
 La tarjeta del aviso pendiente permanece visible durante el aplazamiento en el Centro de tiempo y en el flotante, por encima del reloj y de los módulos configurables. Permite consultar la cuenta atrás y parar el recordatorio desde cualquiera de las vistas, con protección frente a controles de un aviso anterior. No tiene selector para ocultarla ni controles de orden.
+
+El aviso dentro de ODÍN y la tarjeta del recordatorio aplazado ofrecen un botón con texto «Abrir flotante». Requiere una pulsación para respetar las restricciones del navegador. Si la ventana Picture-in-Picture o la emergente de esta página ya existe, se enfoca y reutiliza sin reconstruir el contenido. En la tarjeta que ya está dentro del flotante no se repite este botón.
