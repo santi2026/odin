@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createHandler,trialTarget} from '../functions/api/extract-html.js';
+const origin='https://odin.santiagosanz.info';
+const request=(url='https://es.wikipedia.org/wiki/Luna',headers={})=>new Request(origin+'/api/extract-html',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify({url})});
+for(const url of ['http://es.wikipedia.org/','https://es.wikipedia.org.evil.test/','https://127.0.0.1/','https://2130706433/','https://[::1]/','https://user:pass@es.wikipedia.org/','https://es.wikipedia.org:8080/','https://evil.test/'])assert.throws(()=>trialTarget(url));
+assert.equal(trialTarget('https://es.wikipedia.org/wiki/Luna#fase').hash,'');
+let calls=[];const handler=createHandler(async(url,options)=>{calls.push({url,options});return new Response('<title>Luna</title>',{headers:{'content-type':'text/html;charset=utf-8','set-cookie':'private=secret'}});});
+let result=await handler({request:request()});assert.equal(result.status,200);assert.equal(result.headers.get('cache-control'),'no-store');assert.equal(result.headers.get('set-cookie'),null);assert.equal((await result.json()).html,'<title>Luna</title>');assert.equal(calls[0].options.redirect,'manual');assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.headers.cookie,undefined);
+result=await handler({request:request(undefined,{origin:'https://evil.test'})});assert.equal(result.status,403);assert.equal(calls.length,1);
+result=await handler({request:request('https://evil.test')});assert.equal(result.status,422);assert.equal(calls.length,1);
+let count=0;result=await createHandler(async()=>{count++;return new Response(null,{status:302,headers:{location:'https://127.0.0.1/'}});})({request:request()});assert.equal(result.status,422);assert.equal(count,1);
+count=0;result=await createHandler(async()=>{count++;return count===1?new Response(null,{status:302,headers:{location:'/wiki/Luna'}}):new Response('<h1>Luna</h1>',{headers:{'content-type':'text/html'}});})({request:request()});assert.equal(result.status,200);assert.equal(count,2);assert.equal((await result.json()).finalUrl,'https://es.wikipedia.org/wiki/Luna');
+result=await createHandler(async()=>new Response('image',{headers:{'content-type':'image/png'}}))({request:request()});assert.equal(result.status,422);
+result=await createHandler(async()=>new Response(new Uint8Array(2*1024*1024+1),{headers:{'content-type':'text/html'}}))({request:request()});assert.equal(result.status,422);
+result=await createHandler(async()=>new Response('denied',{status:403}))({request:request()});assert.equal(result.status,502);assert.match((await result.json()).error,/403/);
+result=await createHandler((url,{signal})=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true})),5)({request:request()});assert.equal(result.status,504);
+result=await handler({request:new Request(origin+'/api/extract-html')});assert.equal(result.status,405);
+console.log('Prueba intermediario: destinos, origen, redirecciones, cookies, formato, tamaño, timeout y errores correctos.');
