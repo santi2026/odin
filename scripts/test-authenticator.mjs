@@ -21,7 +21,10 @@ const context=vm.createContext({document,window,navigator:{clipboard:{writeText:
 const source=(await readFile(new URL('../preview-authenticator/authenticator.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');vm.runInContext(source,context);
 node('#totp-secret').value=secret;await node('#totp-form').handlers.submit({preventDefault(){}});
 assert.equal(node('#totp-code').textContent,'287 082');await node('#totp-copy').handlers.click();assert.deepEqual(copied,['287082']);
+assert.equal(node('#totp-copy-status').textContent,'Código copiado.');assert.equal(node('#totp-status').textContent,'','Copy confirmation belongs to the output panel');
+context.navigator.clipboard.writeText=async()=>{throw new Error('Permission denied');};await node('#totp-copy').handlers.click();assert.ok(node('#totp-copy-status').textContent.startsWith('No se pudo copiar.'));assert.equal(node('#totp-status').textContent,'');
 node('#totp-secret').handlers.input();assert.equal(node('#totp-code').textContent,'••• •••');assert.equal(node('#totp-copy').disabled,true);
+assert.equal(node('#totp-copy-status').textContent,'','Editing a key clears copy feedback');
 await node('#totp-copy').handlers.click();assert.equal(copied.length,1);
 node('#totp-secret').value=secret;const pending=node('#totp-form').handlers.submit({preventDefault(){}});node('#totp-clear').handlers.click();await pending;
 assert.equal(node('#totp-code').textContent,'••• •••','Late generation cannot restore a cleared code');assert.equal(node('#totp-secret').value,'');

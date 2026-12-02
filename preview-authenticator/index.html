@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Autenticador TOTP · ODÍN</title>
   <link rel="icon" href="/logo.ico"><link rel="stylesheet" href="/src/styles/global.css?v=authenticator-1">
-  <link rel="stylesheet" href="/preview-authenticator/authenticator.css?v=1">
+  <link rel="stylesheet" href="/preview-authenticator/authenticator.css?v=2">
   <link rel="stylesheet" href="/theme-light/preview-authenticator.css?v=6" data-odin-theme-style>
   <link rel="stylesheet" href="/theme.css?v=6" data-odin-theme-style>
   <link rel="stylesheet" href="/master-alert.css?v=3" data-master-alert-style>
@@ -33,12 +33,13 @@
         <progress id="totp-progress" max="30" value="0" aria-label="Tiempo restante del código"></progress>
         <p id="totp-remaining">El código cambia cada 30 segundos</p>
         <button id="totp-copy" type="button" disabled>Copiar código</button>
+        <p id="totp-copy-status" role="status" aria-live="polite"></p>
         <small>6 dígitos · 30 segundos · SHA-1</small>
       </section>
     </div>
     <section class="auth-panel auth-help" aria-labelledby="auth-help-title"><h2 id="auth-help-title">Cómo utilizarlo</h2><ol><li>En la seguridad del servicio, activa la verificación en dos pasos y elige una aplicación autenticadora.</li><li>Busca «No puedo escanear el QR» o «Introducir clave manualmente» y pega esa clave aquí.</li><li>Pulsa Generar y utiliza los seis dígitos antes de que termine la cuenta atrás.</li></ol><p>La clave se utiliza solo mientras esta página está abierta: no se añade a cuentas, historial ni copias de seguridad. Al limpiar, salir o recargar tendrás que introducirla de nuevo.</p><p>Si un código no funciona, comprueba que la fecha y hora del dispositivo estén sincronizadas y que el servicio utilice TOTP de seis dígitos, SHA-1 y 30 segundos. Esto no sustituye los SMS, las aprobaciones por notificación ni las passkeys.</p><p>Algoritmo basado en el <a href="https://www.rfc-editor.org/rfc/rfc6238.html" target="_blank" rel="noopener noreferrer">estándar TOTP</a>. Una palabra cualquiera puede parecer una clave, pero solo la clave configurada por el servicio genera sus códigos.</p></section>
   </main>
-  <script type="module" src="/preview-authenticator/authenticator.js?v=2"></script>
+  <script type="module" src="/preview-authenticator/authenticator.js?v=3"></script>
   <script type="module" src="/global-timer.js?v=master-reminder-4"></script>
   <script type="module" src="/time-center.js?v=master-reminder-4"></script>
 </body></html>
