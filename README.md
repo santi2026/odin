@@ -4,7 +4,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 
 - Producción: <https://odin.santiagosanz.info/>
 - Publicación: GitHub → Cloudflare Pages
-- Catálogo: 22 herramientas disponibles, numeradas de U01 a U22
+- Catálogo: 23 herramientas disponibles, numeradas de U01 a U23
 - Administración: acceso independiente desde la cabecera; no forma parte del catálogo ni recibe número U
 
 ## Herramientas
@@ -33,6 +33,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 | U20 | Calculadora | Cálculo |
 | U21 | Zodiacos y tradiciones | Tiempo |
 | U22 | Autenticador TOTP | Digital |
+| U23 | Extractor web | Texto y datos |
 
 La fuente única del orden, numeración, categorías, rutas y textos es `catalog-data.json`. No se deben mantener listas paralelas.
 
@@ -65,3 +66,9 @@ El árbol Astro de `src/` se conserva como base tipada, pero la publicación act
 ODÍN usa principalmente `localStorage`. Administración permite exportar una copia completa o secciones independientes, analizar una importación antes de aplicarla y restablecer los datos seleccionados. Los CSV usan punto y coma (`;`).
 
 Consulta [Operación](docs/ODIN-OPERATIONS.md), [formatos de datos](docs/ODIN-DATA-FORMATS.md), [centro flotante](docs/CENTRO-FLOTANTE.md), [ampliación del proyecto](docs/ODIN-EXTENDING.md) y [próximos pasos](docs/PROXIMOS-PASOS.md).
+
+### Extractor web
+
+Herramienta estática en `/preview-web-extractor/`, sin API ni intermediarios. Acepta HTML pegado, archivos de hasta 2 MB y URL públicas que permitan CORS. No ejecuta scripts ni conserva datos. Incluye metadatos/JSON-LD, imágenes (vista previa opcional), enlaces, correos, texto/encabezados, tablas CSV y HTML. Exporta análisis JSON y ZIP de tablas o imágenes seleccionadas. No recorre páginas enlazadas ni CSS externo. Las imágenes se descargan directamente con límites de 20 archivos, 5 MB por archivo y 20 MB en total.
+
+Comprobación: `npm run test:web-extractor`.

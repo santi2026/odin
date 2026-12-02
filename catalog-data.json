@@ -120,6 +120,20 @@
       "icon": "◷",
       "featured": false,
       "preview": "<div class=\"auth-cover-ui\"><small>CÓDIGO TEMPORAL</small><b>123&nbsp;456</b><div><i></i></div><span>◷ 30 segundos · Solo en tu navegador</span></div>"
+    },
+    {
+      "id": "U23",
+      "order": 23,
+      "slug": "extractor-web",
+      "category": "Texto y datos",
+      "name": "Extractor web",
+      "description": "Extrae imágenes, enlaces, correos, metadatos, texto y tablas de una página HTML.",
+      "status": "available",
+      "href": "/preview-web-extractor/",
+      "cover": "web-extractor",
+      "icon": "↗",
+      "featured": false,
+      "preview": "<div class=\"web-extractor-cover\"><small>https://ejemplo.com</small><strong>Una página, todos sus datos</strong><div><span>META <b>12</b></span><span>IMÁGENES <b>24</b></span><span>ENLACES <b>48</b></span></div><i>HTML · TEXTO · TABLAS · CORREOS</i></div>"
     }
   ]
 }
