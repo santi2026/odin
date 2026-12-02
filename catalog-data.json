@@ -119,7 +119,7 @@
       "cover": "authenticator",
       "icon": "◷",
       "featured": false,
-      "preview": "<div class=\"auth-cover-ui\"><small>CÓDIGO TEMPORAL</small><b>123 456</b><div><i></i></div><span>◷ 30 segundos · Solo en tu navegador</span></div>"
+      "preview": "<div class=\"auth-cover-ui\"><small>CÓDIGO TEMPORAL</small><b>123&nbsp;456</b><div><i></i></div><span>◷ 30 segundos · Solo en tu navegador</span></div>"
     }
   ]
 }
