@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {MASTER_KEY,ALERT_LIFETIME,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice} from '../master-alert-core.js';
+import {MASTER_KEY,ALERT_LIFETIME,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice,masterTitle} from '../master-alert-core.js';
 import {nextOccurrence,readCountdownState,writeCountdownState} from '../countdown-data.js';
 import {buildBackup} from '../preview-admin/admin-core.js';
 
@@ -48,7 +48,7 @@ class TestDate extends Date{static now(){return clock;}}
 const locks={request:async(_name,_options,fn)=>fn({name:'odin-master-alert'})};
 class TestAudio{state='running';currentTime=0;resume(){return Promise.resolve();}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){return this;},disconnect(){}};}createOscillator(){return {frequency:{setValueAtTime(){}},connect:node=>node,start(){plays++;},stop(){},disconnect(){}};}}
 const runtime=(await readFile(new URL('../master-alert.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'').replace(/export /g,'');
-function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){},dispatchEvent(){}},Event,Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,soundChoice,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;globalThis.stop=stopMasterAlert;globalThis.hide=hideView;',context);return context;}
+function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){},dispatchEvent(){}},Event,Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,soundChoice,masterTitle,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;globalThis.stop=stopMasterAlert;globalThis.hide=hideView;',context);return context;}
 const first=makeRuntime('first'),second=makeRuntime('second');
 await first.cycle(()=>first.submit(event));const firstSounds=plays;assert.ok(firstSounds>0);
 await second.cycle();assert.equal(plays,firstSounds,'A second tab cannot replay the same sound slot');
@@ -68,4 +68,17 @@ assert.ok(storage.getItem(MASTER_KEY));
 assert.equal(await second.stop(event.id),true,'A postponed reminder can be stopped from another tab');
 assert.equal(storage.getItem(MASTER_KEY),null);
 const afterStop=plays;clock+=6*minute;await first.cycle();assert.equal(plays,afterStop,'Stopped snooze never rings later');
+assert.equal(masterTitle({source:'Alarma',title:'Alarma'}),'Alarma sin nombre');
+assert.equal(masterTitle({source:'Alarma',title:'  alarma  '}),'Alarma sin nombre');
+assert.equal(masterTitle({source:'Alarma',title:'Reunión'}),'Reunión');
+assert.equal(masterTitle({source:'Temporizador',title:''}),'Temporizador sin nombre');
+vm.runInContext('globalThis.make=makeView;',first);
+const controls=new Map(),panelMock={hidden:true,setAttribute(){},addEventListener(){},querySelector(selector){if(!controls.has(selector))controls.set(selector,{addEventListener(){},value:'bell'});return controls.get(selector);}};
+const content={name:'clock-and-modules'},children=[content];
+const rootMock={get firstChild(){return children[0];},insertBefore(node,before){children.splice(children.indexOf(before),0,node);}};
+first.make({querySelector:()=>({sheet:{}}),createElement:()=>panelMock,addEventListener(){}},rootMock,'floating');
+assert.equal(children[0],panelMock,'The full active alert must be mounted before the clock and modules');
+assert.equal(children[1],content,'Existing module content remains after the active alert');
+const alertCss=await readFile(new URL('../master-alert.css',import.meta.url),'utf8');
+assert.ok(alertCss.includes('.am-showing .tcf>.tc-reminder-card{display:none!important}'),'Full and compact notices must not duplicate each other');
 console.log('MASTER_ALERT_TESTS=PASS');

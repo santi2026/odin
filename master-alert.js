@@ -1,4 +1,4 @@
-import {MASTER_KEY,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice} from './master-alert-core.js';
+import {MASTER_KEY,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice,masterTitle} from './master-alert-core.js?v=2';
 
 const owner=crypto.randomUUID(),FLOAT_KEY='odin-alert-float-presence-v1',LOCK_KEY='odin-alert-lock-v1';
 const views=new Set();
@@ -48,11 +48,11 @@ export function previewMasterSound(choice){
   playMasterSound(soundChoice(choice));
 }
 
-function addStyles(doc){const existing=doc.querySelector('[data-master-alert-style]');if(existing)return existing;const link=doc.createElement('link');link.rel='stylesheet';link.href='/master-alert.css?v=2';link.dataset.masterAlertStyle='';link.addEventListener('load',renderMasterViews,{once:true});doc.head.append(link);return link;}
+function addStyles(doc){const existing=doc.querySelector('[data-master-alert-style]');if(existing)return existing;const link=doc.createElement('link');link.rel='stylesheet';link.href='/master-alert.css?v=3';link.dataset.masterAlertStyle='';link.addEventListener('load',renderMasterViews,{once:true});doc.head.append(link);return link;}
 function makeView(doc,root,kind){
   const styles=addStyles(doc),panel=doc.createElement('section');panel.className=`am-view am-${kind}`;panel.hidden=true;panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Aviso maestro de ODÍN');panel.tabIndex=-1;
   panel.innerHTML=`<div class="am-panel"><header class="am-header"><span><b>✦ ODÍN</b> / Centro de tiempo</span><button class="am-open" type="button" title="Abrir centro flotante" aria-label="Abrir centro flotante">↗</button></header><div class="am-body"><div class="am-source"><span data-source></span><time></time></div><h2></h2><div class="am-count"><span data-next-label>Volverá a sonar en</span><strong data-next></strong></div><div class="am-progress" aria-hidden="true"><i></i></div><div class="am-timing"><span data-attempt></span><span>Se detendrá en <b data-expiry></b></span></div><label class="am-sound-label">Sonido al volver a avisar</label><div class="am-control-row"><select class="am-sound" aria-label="Sonido del recordatorio">${Object.entries(ALERT_SOUNDS).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select><button class="am-preview" type="button">♪ Probar</button></div><small class="am-sound-note"></small><div class="am-control-row am-reminder"><button class="am-snooze" type="button">◷ Recordar en</button><select class="am-minutes" aria-label="Minutos de aplazamiento">${[5,10,15,20,25,30].map(value=>`<option value="${value}">${value} minutos</option>`).join('')}</select></div><button class="am-stop" type="button">■ Parar</button><p class="am-audio-note" hidden>El navegador necesita una pulsación para activar el sonido. <button class="am-enable" type="button">Activar sonido</button></p></div></div>`;
-  root.append(panel);
+  root.insertBefore(panel,root.firstChild);
   const view={doc,panel,kind,styles,alertId:'',previousFocus:null,content:null,wasHidden:false,ephemeral:false,host:doc.defaultView,originalSize:null};views.add(view);
   const sound=panel.querySelector('.am-sound'),minutes=panel.querySelector('.am-minutes');
   const updateNote=()=>{const master=activeMaster(read(MASTER_KEY));panel.querySelector('.am-sound-note').textContent=sound.value===master?.sound?'Sonido heredado del aviso':'Cambio solo para este recordatorio';};
@@ -85,7 +85,7 @@ function hideView(view){
 }
 export function registerMasterFloat(doc,root,host,{ephemeral=false}={}){
   if(floating)views.delete(floating);
-  floating=makeView(doc,root,'floating');floating.content=root.querySelector('.tcf');floating.host=host;floating.ephemeral=ephemeral;
+  floating=makeView(doc,root,'floating');floating.host=host;floating.ephemeral=ephemeral;
   const current=floating;
   const cleanup=()=>{views.delete(current);if(floating===current){floating=null;if(read(FLOAT_KEY)?.owner===owner)localStorage.removeItem(FLOAT_KEY);stopMasterSound();}};
   host.addEventListener('pagehide',cleanup,{once:true});
@@ -103,11 +103,11 @@ export function renderMasterViews(){
     if(!owned||(floating?view!==floating:view!==pageView)){hideView(view);continue;}
     if(!view.styles.sheet)continue;
     const panel=view.panel;
-    if(panel.hidden){view.previousFocus=view.doc.activeElement;if(view.content){view.wasHidden=view.content.hidden;view.content.hidden=true;}panel.hidden=false;if(view.kind==='floating')view.doc.body.classList.add('am-showing');else view.doc.documentElement.classList.add('am-overlay-open');panel.focus();}
+    if(panel.hidden){view.previousFocus=view.doc.activeElement;if(view.content){view.wasHidden=view.content.hidden;view.content.hidden=true;}panel.hidden=false;if(view.kind==='floating')view.doc.body.classList.add('am-showing');else view.doc.documentElement.classList.add('am-overlay-open');panel.focus();if(view.kind==='floating'){panel.scrollTop=0;if(view.doc.scrollingElement)view.doc.scrollingElement.scrollTop=0;}}
     if(view.alertId!==master.id){view.alertId=master.id;panel.querySelector('.am-sound').value=master.sound;panel.querySelector('.am-minutes').value='5';panel.querySelector('.am-sound-note').textContent='Sonido heredado del aviso';}
-    panel.querySelector('[data-source]').textContent=master.source;
+    panel.querySelector('[data-source]').textContent='Aviso en curso';
     panel.setAttribute('aria-label',`${master.source}: ${master.title}`);
-    panel.querySelector('h2').textContent=master.title;
+    panel.querySelector('h2').textContent=masterTitle(master);
     panel.querySelector('time').textContent=new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit'}).format(master.dueAt);
     panel.querySelector('[data-next-label]').textContent=timing.slot===4?'Último aviso · se detendrá en':'Volverá a sonar en';
     panel.querySelector('[data-next]').textContent=duration(timing.slot===4?timing.expiresIn:timing.nextSound);

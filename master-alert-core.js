@@ -3,6 +3,7 @@ export const ALERT_MINUTE=60_000;
 export const ALERT_LIFETIME=5*ALERT_MINUTE;
 export const ALERT_SOUNDS={bell:'Campana clara',digital:'Alarma digital',triple:'Tres avisos',gentle:'Aviso suave'};
 export const soundChoice=value=>Object.hasOwn(ALERT_SOUNDS,value)?value:'bell';
+export function masterTitle(value){const title=String(value?.title||'').trim(),source=String(value?.source||'Aviso').trim();return !title||title.toLocaleLowerCase('es')===source.toLocaleLowerCase('es')?`${source} sin nombre`:title;}
 
 export function activeMaster(value,now=Date.now()){
   if(!value||typeof value!=='object'||!['active','snoozed'].includes(value.status)||typeof value.id!=='string'||!Number.isFinite(value.dueAt)||!Number.isFinite(value.originalDueAt)||value.dueAt+ALERT_LIFETIME<=now)return null;

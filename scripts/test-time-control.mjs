@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {MASTER_KEY,activeMaster,masterTiming,snoozeMaster,receiveMaster} from '../master-alert-core.js';
+import {MASTER_KEY,activeMaster,masterTiming,snoozeMaster,receiveMaster,masterTitle} from '../master-alert-core.js';
 import {applySections,buildBackup,readSection,resetSections} from '../preview-admin/admin-core.js';
 
 const values=new Map();
@@ -10,7 +10,7 @@ const events=[];
 const windowMock={dispatchEvent:event=>events.push(event.type),addEventListener(){}};
 const documentMock={querySelector:()=>null};
 const source=(await readFile(new URL('../time-center.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');
-const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console,MASTER_KEY,activeMaster,masterTiming});
+const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console,MASTER_KEY,activeMaster,masterTiming,masterTitle});
 vm.runInContext(`${source}\nglobalThis.toggle=tcToggleTimer;globalThis.openNavigation=tcOpenNavigation;`,context);
 
 const now=Date.now();

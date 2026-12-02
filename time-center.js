@@ -1,5 +1,5 @@
-import {registerMasterFloat,stopMasterAlert} from '/master-alert.js?v=3';
-import {MASTER_KEY,activeMaster,masterTiming} from '/master-alert-core.js';
+import {registerMasterFloat,stopMasterAlert} from '/master-alert.js?v=4';
+import {MASTER_KEY,activeMaster,masterTiming,masterTitle} from '/master-alert-core.js?v=2';
 import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2';
 import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1';
 import {chineseSign,isoDate,westernSign} from '/preview-zodiac/zodiac-core.js';
@@ -33,7 +33,7 @@ function tcEscape(value){return String(value??'').replace(/[&<>"']/g,char=>({'&'
 function tcReminderState(now=Date.now()){
   const master=activeMaster(tcRead(MASTER_KEY),now),timing=masterTiming(master,now);
   if(!master||!timing)return null;
-  return {id:master.id,title:master.title,source:master.source,waiting:timing.waiting,remaining:timing.waiting?timing.remaining:timing.slot===4?timing.expiresIn:timing.nextSound};
+  return {id:master.id,title:masterTitle(master),source:master.source,waiting:timing.waiting,remaining:timing.waiting?timing.remaining:timing.slot===4?timing.expiresIn:timing.nextSound};
 }
 function tcMountReminder(doc,parent,before,{allowFloating=false}={}){
   const section=doc.createElement('section');section.className='tc-reminder-card';section.hidden=true;section.setAttribute('aria-label','Recordatorio pendiente');
@@ -42,7 +42,7 @@ function tcMountReminder(doc,parent,before,{allowFloating=false}={}){
   const stop=section.querySelector('.tc-reminder-stop');let id='';
   if(allowFloating){const open=doc.createElement('button');open.type='button';open.className='tc-reminder-open';open.textContent='↗ Abrir flotante';section.insertBefore(open,stop);open.addEventListener('click',()=>{const error=section.querySelector('.tc-reminder-error');error.hidden=true;tcOpenFloat().catch(cause=>{error.textContent=cause.message||'No se pudo abrir la ventana flotante.';error.hidden=false;});});}
   stop.addEventListener('click',async()=>{stop.disabled=true;const error=section.querySelector('.tc-reminder-error');error.hidden=true;try{await stopMasterAlert(id);update();}catch{error.textContent='No se pudo parar. Inténtalo de nuevo.';error.hidden=false;}finally{stop.disabled=false;}});
-  function update(){const state=tcReminderState();section.hidden=!state;if(!state){id='';return;}id=state.id;section.querySelector('.tc-reminder-label').textContent=state.waiting?'Recordatorio aplazado':'Aviso activo';section.querySelector('.tc-reminder-title').textContent=`${state.source} · ${state.title}`;section.querySelector('.tc-reminder-caption').textContent=state.waiting?'Volverá a sonar en':'Próximo aviso / fin en';section.querySelector('.tc-reminder-remaining').textContent=tcDuration(state.remaining);}
+  function update(){const state=tcReminderState();section.hidden=!state;if(!state){id='';return;}id=state.id;section.querySelector('.tc-reminder-label').textContent=state.waiting?'Aviso aplazado':'Aviso en curso';section.querySelector('.tc-reminder-title').textContent=state.title;section.querySelector('.tc-reminder-caption').textContent=state.waiting?'Volverá a sonar en':'Próximo aviso / fin en';section.querySelector('.tc-reminder-remaining').textContent=tcDuration(state.remaining);}
   update();return update;
 }
 function tcReconcile(parent,html){

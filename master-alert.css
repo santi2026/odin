@@ -19,3 +19,6 @@ html[data-theme=light] .am-view{--am-bg:#fff;--am-surface:#edf2fa;--am-line:#cbd
 @media(max-width:380px){.am-control-row{grid-template-columns:minmax(0,1fr) 108px;gap:8px}.am-view select{font-size:16px}.am-body{padding:16px}.am-timing{margin-bottom:18px}.am-overlay{padding:10px}.am-floating .am-body{padding:12px}.am-floating .am-header{padding:10px}.am-floating .am-count strong{font-size:44px}}
 
 .am-panel .am-open{font-size:13px;font-weight:600;white-space:nowrap}
+
+/* The full active notice is always before the clock and configurable modules. */
+.am-showing .tcf>.tc-reminder-card{display:none!important}.tcf[hidden]{display:none!important}
