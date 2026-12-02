@@ -28,4 +28,16 @@ assert.equal(node('#totp-code').textContent,'••• •••','Late generati
 node('#totp-secret').value=secret;await node('#totp-form').handlers.submit({preventDefault(){}});events.pagehide();assert.equal(node('#totp-copy').disabled,true);assert.equal(node('#totp-secret').value,'');
 await interval();assert.equal(node('#totp-code').textContent,'••• •••');
 assert.ok(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest/.test(source),'Authenticator must not persist or transmit the key');
+context.navigator.clipboard.readText=async()=>secret;
+node('#totp-secret').type='text';await node('#totp-paste').handlers.click();
+assert.equal(node('#totp-secret').value,secret);assert.equal(node('#totp-secret').type,'password');
+assert.equal(node('#totp-code').textContent,'••• •••','Pasting does not automatically generate a code');
+await node('#totp-form').handlers.submit({preventDefault(){}});assert.equal(node('#totp-code').textContent,'287 082');
+context.navigator.clipboard.readText=async()=>{throw new Error('Permission denied');};
+await node('#totp-paste').handlers.click();assert.ok(node('#totp-status').textContent.includes('Ctrl+V'));assert.equal(node('#totp-secret').value,secret);
+let resolvePaste;context.navigator.clipboard.readText=()=>new Promise(resolve=>{resolvePaste=resolve;});
+const pendingPaste=node('#totp-paste').handlers.click();node('#totp-clear').handlers.click();resolvePaste(secret);await pendingPaste;
+assert.equal(node('#totp-secret').value,'','Late clipboard access must not restore a cleared secret');
+const editedPaste=node('#totp-paste').handlers.click();node('#totp-secret').value='edited';node('#totp-secret').handlers.input();resolvePaste(secret);await editedPaste;
+assert.equal(node('#totp-secret').value,'edited','Late clipboard access must not overwrite edits');
 console.log('AUTHENTICATOR_TESTS=PASS');

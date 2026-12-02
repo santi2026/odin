@@ -11,3 +11,5 @@ La página comparte la cabecera y el ancho común de ODÍN, admite Noche/Día y 
 Validación: `npm run test:authenticator`, `npm run test:theme`, `npm run build`, `npm run build:static`.
 
 Vista local: `npm run preview:static` construye la distribución estática y la sirve en `http://127.0.0.1:4176/preview-authenticator/`. Las carpetas `preview-*` no son rutas de Astro Dev; utilizar la vista estática para revisarlas.
+
+El botón Pegar solicita leer el portapapeles únicamente tras pulsarlo, coloca la clave oculta y espera a que el usuario pulse Generar código. Si el navegador no permite leerlo, ofrece la alternativa de pegado manual. La lectura no sustituye cambios ni restaura una clave si el usuario ha limpiado o editado mientras esperaba el permiso.

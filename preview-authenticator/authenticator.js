@@ -1,9 +1,20 @@
 import {prepareSecret,generateCode,timing} from './totp-core.js';
 const $=selector=>document.querySelector(selector),secret=$('#totp-secret'),code=$('#totp-code'),status=$('#totp-status'),copy=$('#totp-copy'),generate=$('#totp-generate'),remaining=$('#totp-remaining'),bar=$('#totp-progress');
-let key=null,token='',revision=0,lastCounter=-1,busy=false;
+let key=null,token='',revision=0,lastCounter=-1,busy=false,pasteRequest=0;
 function empty(){key=null;token='';lastCounter=-1;code.textContent='••• •••';copy.disabled=true;remaining.textContent='El código cambia cada 30 segundos';bar.value=0;}
 function clear(){revision++;secret.value='';secret.type='password';$('#totp-reveal').textContent='Mostrar';$('#totp-reveal').setAttribute('aria-pressed','false');empty();status.textContent='';$('#totp-demo-note').hidden=true;generate.disabled=false;}
-secret.addEventListener('input',()=>{revision++;empty();status.textContent='';$('#totp-demo-note').hidden=true;generate.disabled=false;});
+function invalidate(){revision++;empty();status.textContent='';$('#totp-demo-note').hidden=true;generate.disabled=false;}
+secret.addEventListener('input',invalidate);
+$('#totp-paste').addEventListener('click',async()=>{
+  const version=revision,request=++pasteRequest;
+  try{
+    const text=await navigator.clipboard.readText();
+    if(version!==revision||request!==pasteRequest)return;
+    if(!text.trim()){status.textContent='El portapapeles no contiene texto.';secret.focus();return;}
+    if(text.length>2048){status.textContent='El texto es demasiado largo para una clave de configuración.';return;}
+    secret.value=text.trim();secret.type='password';$('#totp-reveal').textContent='Mostrar';$('#totp-reveal').setAttribute('aria-pressed','false');invalidate();secret.focus();status.textContent='Clave pegada. Pulsa Generar código.';
+  }catch{if(version===revision&&request===pasteRequest){status.textContent='No se pudo acceder al portapapeles. Pega la clave en el campo con Ctrl+V o con la opción Pegar de tu dispositivo.';secret.focus();}}
+});
 $('#totp-form').addEventListener('submit',async event=>{
   event.preventDefault();const version=++revision;empty();status.textContent='';generate.disabled=true;
   try{const imported=await prepareSecret(secret.value);if(version!==revision)return;key=imported;await tick();}
