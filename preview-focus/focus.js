@@ -18,4 +18,4 @@ reset.addEventListener('click',()=>{state.session={...defaults.session,sessionIn
 for(const key of ['focusMinutes','shortMinutes','longMinutes','sessions'])inputs[key].addEventListener('change',()=>{state.settings[key]=Math.max(+inputs[key].min,Math.min(+inputs[key].max,+inputs[key].value||defaults.settings[key]));if(!state.session.running&&state.session.remaining===state.session.duration)prepareCurrent();save();syncInputs();render();});
 for(const key of ['autoStart','soundEnabled'])inputs[key].addEventListener('change',()=>{state.settings[key]=inputs[key].checked;save();});inputs.soundChoice.addEventListener('change',()=>{state.settings.soundChoice=inputs.soundChoice.value;save();});$('#test-focus-sound').addEventListener('click',()=>window.dispatchEvent(new CustomEvent('odin:preview-sound',{detail:{choice:inputs.soundChoice.value}})));
 window.addEventListener('odin:focus-updated',()=>{state=load();render();});setInterval(()=>{const current=localStorage.getItem(KEY)||'';if(current!==snapshot){state=load();snapshot=current;}render();},250);
-syncInputs();save();render();
+syncInputs();render();

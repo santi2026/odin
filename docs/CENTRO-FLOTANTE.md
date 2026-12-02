@@ -1,5 +1,7 @@
 # Centro de control flotante
 
+Los avisos de vencimiento se gestionan ahora mediante el [aviso maestro](AVISO-MAESTRO.md), que sustituye temporalmente el contenido del centro sin alterar su orden ni su configuración.
+
 El Centro de tiempo de la cabecera y la herramienta Relojes permiten abrir una ventana compacta con la hora y módulos para temporizador, cronómetro, concentración, próxima alarma y cuenta atrás. El icono de configuración despliega los botones de tamaño Normal, Compacta y Mini, la elección del reloj digital o de fichas y los selectores para mostrar u ocultar módulos. La configuración se conserva en el navegador y se incluye en Administración, en «Centro de control flotante».
 
 Los controles de pausa y continuación comparten el estado de las herramientas existentes. Los enlaces «Abrir» llevan a la herramienta correspondiente en una pestaña auxiliar que se reutiliza, dejando abierta la pestaña que sostiene la ventana flotante. Una sesión o temporizador que llega a cero se gestiona mediante los avisos de ODÍN; el centro flotante no reinicia automáticamente una sesión finalizada.

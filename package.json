@@ -17,7 +17,8 @@
     "test:time-control": "node scripts/test-time-control.mjs",
     "check": "astro check",
     "preview": "astro preview",
-    "test:theme": "node scripts/test-theme.mjs"
+    "test:theme": "node scripts/test-theme.mjs",
+    "test:master-alert": "node scripts/test-master-alert.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

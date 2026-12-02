@@ -21,7 +21,6 @@ function loadState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) return structuredClone(defaults);
     const next = { stopwatch:{...defaults.stopwatch,...saved.stopwatch}, timer:{...defaults.timer,...saved.timer}, settings:{...defaults.settings,...saved.settings} };
-    if (next.timer.running && next.timer.endAt <= Date.now()) { next.timer.running = false; next.timer.remaining = 0; next.timer.completedAway = true; }
     return next;
   } catch { return structuredClone(defaults); }
 }
@@ -47,23 +46,8 @@ function renderInputs() { const total = Math.round(state.timer.duration/1000); h
 function render(now = Date.now()) {
   const elapsed = stopwatchElapsed(now); stopwatchTime.innerHTML = formatStopwatch(elapsed); stopwatchToggle.textContent = state.stopwatch.running ? 'Pausar' : elapsed ? 'Continuar' : 'Iniciar'; stopwatchStatus.textContent = state.stopwatch.running ? 'En marcha' : elapsed ? 'En pausa' : 'Preparado'; lapButton.disabled = !state.stopwatch.running; stopwatchReset.disabled = !elapsed;
   const remaining = timerRemaining(now); timerTime.textContent = formatTimer(remaining); timerToggle.textContent = state.timer.running ? 'Pausar' : remaining && remaining < state.timer.duration ? 'Continuar' : 'Iniciar'; timerToggle.disabled = remaining <= 0; timerStatus.textContent = remaining <= 0 ? 'Tiempo cumplido' : state.timer.running ? 'En marcha' : durationLabel(remaining); const progress = state.timer.duration ? remaining/state.timer.duration*100 : 0; timerRing.style.setProperty('--progress',`${progress}%`); timerRing.classList.toggle('is-running',state.timer.running); timerRing.classList.toggle('is-finished',remaining<=0);
-  const currentSecond = Math.ceil(remaining/1000); if (state.timer.running && remaining <= 0) finishTimer(); else if (currentSecond !== lastTimerSecond) { lastTimerSecond = currentSecond; document.title = state.timer.running ? `${formatTimer(remaining)} · ODÍN` : 'Temporizador y cronómetro · ODÍN'; }
+  const currentSecond = Math.ceil(remaining/1000); if (currentSecond !== lastTimerSecond) { lastTimerSecond = currentSecond; document.title = state.timer.running ? `${formatTimer(remaining)} · ODÍN` : 'Temporizador y cronómetro · ODÍN'; }
 }
-function finishTimer() { state.timer.running=false; state.timer.remaining=0; saveState(); if (state.settings.soundEnabled) playSound(state.settings.soundChoice); document.title='Tiempo cumplido · ODÍN'; render(); }
-function playTone(ctx, frequency, start, duration, volume=.28, type='sine') {
-  const gain=ctx.createGain(), osc=ctx.createOscillator(); osc.type=type; osc.frequency.setValueAtTime(frequency,start); gain.gain.setValueAtTime(.001,start); gain.gain.exponentialRampToValueAtTime(volume,start+.025); gain.gain.exponentialRampToValueAtTime(.001,start+duration); osc.connect(gain).connect(ctx.destination); osc.start(start); osc.stop(start+duration+.02);
-}
-function playSound(choice='bell') {
-  try {
-    const ctx=new AudioContext(), now=ctx.currentTime+.03;
-    if(choice==='digital') { [0,.22,.44,.82,1.04,1.26].forEach((delay,index)=>playTone(ctx,index<3?880:1040,now+delay,.16,.24,'square')); }
-    else if(choice==='triple') { [0,.5,1].forEach(delay=>{ playTone(ctx,660,now+delay,.32,.3); playTone(ctx,990,now+delay+.07,.28,.22); }); }
-    else if(choice==='gentle') { playTone(ctx,523.25,now,.8,.17); playTone(ctx,659.25,now+.15,.9,.14); playTone(ctx,783.99,now+.3,1,.12); }
-    else { playTone(ctx,784,now,.9,.32); playTone(ctx,1175,now+.08,1.15,.24); playTone(ctx,1568,now+.16,1.3,.16); }
-    setTimeout(()=>ctx.close(),2600);
-  } catch {}
-}
-
 stopwatchTab.addEventListener('click',()=>setMode('stopwatch')); timerTab.addEventListener('click',()=>setMode('timer'));
 stopwatchToggle.addEventListener('click',()=>{ if(state.stopwatch.running){ state.stopwatch.accumulated=stopwatchElapsed(); state.stopwatch.running=false; } else { state.stopwatch.startedAt=Date.now(); state.stopwatch.running=true; } saveState(); render(); });
 lapButton.addEventListener('click',()=>{ state.stopwatch.laps.push(stopwatchElapsed()); saveState(); renderLaps(); });
@@ -79,7 +63,7 @@ soundEnabled.checked = state.settings.soundEnabled;
 soundEnabled.addEventListener('change',()=>{ state.settings.soundEnabled=soundEnabled.checked; saveState(); });
 soundChoice.value = state.settings.soundChoice;
 soundChoice.addEventListener('change',()=>{ state.settings.soundChoice=soundChoice.value; saveState(); });
-previewSound.addEventListener('click',()=>playSound(soundChoice.value));
+previewSound.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('odin:preview-sound',{detail:{choice:soundChoice.value}})));
 
 if (state.timer.completedAway) { recoveryText.textContent='El temporizador terminó mientras no estabas.'; recoveryNote.hidden=false; }
 else if (state.stopwatch.running || state.timer.running) { recoveryText.textContent='Hemos recuperado la sesión que estaba en marcha.'; recoveryNote.hidden=false; }
