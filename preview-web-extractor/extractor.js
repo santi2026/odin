@@ -32,27 +32,17 @@ if(!['summary','html'].includes(active))$('context').textContent+=` · ${rows.le
 async function downloadImages(){if(!selected.size){$('result-status').textContent='Selecciona al menos una imagen.';return;}if(selected.size>20){$('result-status').textContent='Selecciona un máximo de 20 imágenes.';return;}stop();const token=revision;controller=new AbortController();const signal=controller.signal;$('cancel').hidden=false;const files=[];let total=0,failed=0;for(const [i,url] of [...selected].entries()){if(signal.aborted)break;$('result-status').textContent=`Descargando ${i+1} de ${selected.size}…`;const timeout=setTimeout(()=>controller?.abort(),15000);try{const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))throw Error();const bytes=await readLimited(response,5*1024*1024);if(total+bytes.length>20*1024*1024)throw Error();total+=bytes.length;const raw=new URL(url).pathname.split('/').pop()||'imagen';files.push({name:`${i+1}-${raw.replace(/[^\w.-]/g,'_').slice(-80)}`,content:bytes});}catch{failed++;}finally{clearTimeout(timeout);}}if(token!==revision)return;if(files.length)save(createZip(files),'imagenes.zip','application/zip');$('result-status').textContent=`${files.length} imágenes descargadas. ${failed} no disponibles (permisos, formato o límite de tamaño).`;controller=null;$('cancel').hidden=true;}
 $('url-form').onsubmit=async e=>{
   e.preventDefault();stop();const token=revision;controller=new AbortController();const signal=controller.signal;
-  $('cancel').hidden=false;$('load-url').disabled=true;const viaServer=$('server').checked;
-  $('input-status').textContent=viaServer?'Descargando HTML con el intermediario de ODÍN…':'Cargando HTML directamente…';
-  const timeout=setTimeout(()=>controller?.abort(),viaServer?18000:15000);
+  $('cancel').hidden=false;$('load-url').disabled=true;$('input-status').textContent='Descargando HTML…';
+  const timeout=setTimeout(()=>controller?.abort(),18000);
   try{
-    const target=inputURL($('url').value);let source,finalUrl;
-    if(viaServer){
-      const response=await fetch('/api/extract-html',{method:'POST',signal,credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({url:target})});
-      if(!/application\/json/i.test(response.headers.get('content-type')||''))throw Error('El intermediario no está disponible en esta vista. Pruébalo en la web publicada.');
-      const bytes=await readLimited(response,14*1024*1024),data=JSON.parse(new TextDecoder().decode(bytes));
-      if(!response.ok)throw Error(data.error||'No se pudo descargar la página.');
-      if(typeof data.html!=='string'||!webURL(data.finalUrl))throw Error('Respuesta no válida del intermediario.');
-      source=data.html;finalUrl=data.finalUrl;
-    }else{
-      const response=await fetch(target,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
-      if(!response.ok)throw Error('La web ha respondido con un error.');
-      if(!/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||''))throw Error('La dirección no devuelve HTML.');
-      source=new TextDecoder().decode(await readLimited(response));finalUrl=response.url;
-    }
-    if(token!==revision)return;$('input').value=source;$('url').value=finalUrl;analyze();
-    if(model&&viaServer)$('input-status').textContent='HTML obtenido por ODÍN y analizado en tu navegador. No guardamos la página ni un historial.';
-  }catch(error){if(token===revision){model=null;render();$('input-status').textContent=signal.aborted?'Carga cancelada o tiempo agotado.':viaServer?error.message:'La carga directa no ha sido posible. Para Wikipedia o GitHub Pages, activa la prueba del intermediario; también puedes abrir o pegar el HTML.';}}
+    const response=await fetch('/api/extract-html',{method:'POST',signal,credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({url:inputURL($('url').value)})});
+    if(!/application\/json/i.test(response.headers.get('content-type')||''))throw Error('La carga de URL no está disponible en esta vista. Pruébala en la web publicada.');
+    const bytes=await readLimited(response,14*1024*1024),data=JSON.parse(new TextDecoder().decode(bytes));
+    if(!response.ok)throw Error(data.error||'No se pudo descargar la página.');
+    if(typeof data.html!=='string'||!webURL(data.finalUrl))throw Error('Respuesta no válida del servidor.');
+    if(token!==revision)return;$('input').value=data.html;$('url').value=data.finalUrl;analyze();
+    if(model)$('input-status').textContent='HTML obtenido y analizado. No guardamos la página ni un historial.';
+  }catch(error){if(token===revision){model=null;render();$('input-status').textContent=signal.aborted?'Carga cancelada o tiempo agotado.':error.message;}}
   finally{clearTimeout(timeout);if(token===revision){controller=null;$('cancel').hidden=true;$('load-url').disabled=false;}}
 };
 $('cancel').onclick=()=>{stop();$('input-status').textContent='Carga cancelada.';};$('analyze').onclick=analyze;$('example').onclick=()=>{$('url').value='https://example.com/';$('input').value=demo;analyze();};$('clear').onclick=()=>{stop();model=null;selected.clear();$('input').value='';$('url').value='';$('search').value='';$('result-status').textContent='';$('input-status').textContent='Entrada y resultados eliminados.';render();};
@@ -61,5 +51,3 @@ $('paste').onclick=async()=>{stop();const token=revision;try{const source=await 
 $('search').oninput=render;$('unique').onchange=render;$('copy').onclick=async()=>{const token=revision;try{await navigator.clipboard.writeText(output());if(token===revision)$('result-status').textContent='Resultados copiados.';}catch{$('result-status').textContent='No se pudo acceder al portapapeles. Puedes descargar los resultados.';}};$('download').onclick=()=>save(output(),'extractor.'+(active==='html'?'html':active==='text'?'txt':'csv'),active==='html'?'text/html':active==='text'?'text/plain':'text/csv');$('json').onclick=()=>save(JSON.stringify(model,null,2),'analisis-web.json','application/json');window.addEventListener('pagehide',stop);render();
 
 $('open').onclick=()=>$('file').click();
-
-$('wikipedia').onclick=()=>{$('url').value='https://es.wikipedia.org/wiki/Wikipedia:Portada';$('server').checked=true;$('url-form').requestSubmit();};

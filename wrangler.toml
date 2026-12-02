@@ -1,0 +1,5 @@
+name = "odin"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-02"
+# Fetch only through Cloudflare's public Internet routing, including our own zone.
+compatibility_flags = ["global_fetch_strictly_public"]

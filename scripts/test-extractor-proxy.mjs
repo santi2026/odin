@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
-import {createHandler,trialTarget} from '../functions/api/extract-html.js';
+import {createHandler as createRelay,publicTarget,createTrafficBrake} from '../functions/api/extract-html.js';
+const createHandler=(fetcher,timeout)=>createRelay(fetcher,timeout,()=>true);
 const origin='https://odin.santiagosanz.info';
 const request=(url='https://es.wikipedia.org/wiki/Luna',headers={})=>new Request(origin+'/api/extract-html',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify({url})});
-for(const url of ['http://es.wikipedia.org/','https://es.wikipedia.org.evil.test/','https://127.0.0.1/','https://2130706433/','https://[::1]/','https://user:pass@es.wikipedia.org/','https://es.wikipedia.org:8080/','https://evil.test/'])assert.throws(()=>trialTarget(url));
-assert.equal(trialTarget('https://es.wikipedia.org/wiki/Luna#fase').hash,'');
+for(const url of ['http://es.wikipedia.org/','https://es.wikipedia.org.evil.test/','https://127.0.0.1/','https://2130706433/','https://[::1]/','https://user:pass@es.wikipedia.org/','https://es.wikipedia.org:8080/','https://evil.test/'])assert.throws(()=>publicTarget(url));
+assert.equal(publicTarget('https://es.wikipedia.org/wiki/Luna#fase').hash,'');
+assert.equal(publicTarget('https://www.axa.es/').hostname,'www.axa.es');
+for(const host of ['foo.local','foo.internal','foo.localhost','foo.lan','192.168.1.1','0x7f000001','169.254.169.254'])assert.throws(()=>publicTarget('https://'+host+'/'));
+let clock=0;const brake=createTrafficBrake(()=>clock);for(let i=0;i<10;i++)assert.equal(brake('client'),true);assert.equal(brake('client'),false);assert.equal(brake('other'),true);clock=60000;assert.equal(brake('client'),true);
+const limited=await createRelay(()=>{throw Error('must not fetch');},15000,()=>false)({request:request()});assert.equal(limited.status,429);
+
 let calls=[];const handler=createHandler(async(url,options)=>{calls.push({url,options});return new Response('<title>Luna</title>',{headers:{'content-type':'text/html;charset=utf-8','set-cookie':'private=secret'}});});
 let result=await handler({request:request()});assert.equal(result.status,200);assert.equal(result.headers.get('cache-control'),'no-store');assert.equal(result.headers.get('set-cookie'),null);assert.equal((await result.json()).html,'<title>Luna</title>');assert.equal(calls[0].options.redirect,'manual');assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.headers.cookie,undefined);
 result=await handler({request:request(undefined,{origin:'https://evil.test'})});assert.equal(result.status,403);assert.equal(calls.length,1);
