@@ -5,7 +5,7 @@ const origin='https://odin.santiagosanz.info';
 const request=(url='https://es.wikipedia.org/wiki/Luna',headers={})=>new Request(origin+'/api/extract-html',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify({url})});
 for(const url of ['http://es.wikipedia.org/','https://es.wikipedia.org.evil.test/','https://127.0.0.1/','https://2130706433/','https://[::1]/','https://user:pass@es.wikipedia.org/','https://es.wikipedia.org:8080/','https://evil.test/'])assert.throws(()=>publicTarget(url));
 assert.equal(publicTarget('https://es.wikipedia.org/wiki/Luna#fase').hash,'');
-assert.equal(publicTarget('https://www.axa.es/').hostname,'www.axa.es');
+assert.equal(publicTarget('https://www.google.es/').hostname,'www.google.es');
 for(const host of ['foo.local','foo.internal','foo.localhost','foo.lan','192.168.1.1','0x7f000001','169.254.169.254'])assert.throws(()=>publicTarget('https://'+host+'/'));
 let clock=0;const brake=createTrafficBrake(()=>clock);for(let i=0;i<10;i++)assert.equal(brake('client'),true);assert.equal(brake('client'),false);assert.equal(brake('other'),true);clock=60000;assert.equal(brake('client'),true);
 const limited=await createRelay(()=>{throw Error('must not fetch');},15000,()=>false)({request:request()});assert.equal(limited.status,429);
