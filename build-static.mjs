@@ -29,3 +29,5 @@ const home = await readFile(join(dist, 'index.html'), 'utf8');
 if (!home.includes('/preview-home/home.js')) throw new Error('La portada estática no contiene su script principal.');
 for(const asset of ['global-timer.js','time-center.js','calendar-data.js','countdown-data.js','countdown-general.js'])await readFile(join(dist,asset),'utf8');
 console.log(`STATIC_BUILD=${dist}`);
+
+await import('./scripts/build-certificates-package.mjs');

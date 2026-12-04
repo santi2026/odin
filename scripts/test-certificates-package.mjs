@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import{readFile,mkdtemp,mkdir,writeFile,rm}from'node:fs/promises';import{tmpdir}from'node:os';import{resolve,dirname,join,sep}from'node:path';import{pathToFileURL}from'node:url';
+const bytes=await readFile('dist/preview-certificates/motor-local-certificados.zip'),files=new Map();let offset=0;
+while(bytes.readUInt32LE(offset)===0x04034b50){assert.equal(bytes.readUInt16LE(offset+8),0);const size=bytes.readUInt32LE(offset+18),nameSize=bytes.readUInt16LE(offset+26),extra=bytes.readUInt16LE(offset+28),name=bytes.subarray(offset+30,offset+30+nameSize).toString('utf8'),start=offset+30+nameSize+extra;assert.ok(!name.includes('..'));files.set(name,bytes.subarray(start,start+size));offset=start+size;}
+for(const name of ['motor/probe-core.mjs','motor/local-server.mjs','Iniciar motor.cmd','LEEME.txt','web/preview-certificates/index.html','web/preview-certificates/certificates-core.js','web/preview-web-extractor/extractor-core.js'])assert.ok(files.has(name),name);
+assert.match(files.get('Iniciar motor.cmd').toString(),/motor\/local-server\.mjs/);
+assert.equal(files.get('motor/probe-core.mjs').toString(),files.get('web/preview-certificates/local-source/probe-core.mjs.txt').toString());assert.equal(files.get('motor/local-server.mjs').toString(),files.get('web/preview-certificates/local-source/local-server.mjs.txt').toString());
+const temp=await mkdtemp(join(tmpdir(),'odin-certificates-package-'));let server;
+try{for(const[name,content]of files){const path=resolve(temp,name);assert.ok(path.startsWith(resolve(temp)+sep));await mkdir(dirname(path),{recursive:true});await writeFile(path,content);}
+const mod=await import(pathToFileURL(resolve(temp,'motor/local-server.mjs')).href);server=mod.createLocalServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const response=await fetch(base+'/preview-certificates/');assert.equal(response.status,200);assert.ok((await response.text()).includes('Consulta online'));const source=await fetch(base+'/preview-certificates/local-source/probe-core.mjs.txt');assert.equal(source.status,200);const health=await(await fetch(base+'/api/certificates-local')).json();assert.equal(health.enabled,false);
+console.log('ZIP independiente: rutas, código publicado, lanzador, motor apagado y pantalla correctos.');
+}finally{if(server)await new Promise(r=>server.close(r));if(resolve(temp).startsWith(resolve(tmpdir())+sep))await rm(temp,{recursive:true,force:true});}
