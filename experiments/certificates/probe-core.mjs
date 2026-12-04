@@ -18,7 +18,7 @@ export function isPublicIP(address){
 }
 export function describeCertificate(raw){
   const x=new X509Certificate(raw),key=x.publicKey,details=key.asymmetricKeyDetails||{};
-  return {subject:x.subject,issuer:x.issuer,ca:x.ca,keyType:key.asymmetricKeyType,curve:details.namedCurve||null,bits:details.modulusLength||null,p256:key.asymmetricKeyType==='ec'&&['prime256v1','secp256r1','P-256'].includes(details.namedCurve),validFrom:new Date(x.validFrom).toISOString(),validTo:new Date(x.validTo).toISOString(),fingerprint256:x.fingerprint256,subjectAltName:x.subjectAltName||'',pem:x.toString()};
+  return {subject:x.subject,issuer:x.issuer,ca:x.ca,keyType:key.asymmetricKeyType,curve:details.namedCurve||null,bits:details.modulusLength||null,p256:key.asymmetricKeyType==='ec'&&['prime256v1','secp256r1','P-256'].includes(details.namedCurve),validFrom:new Date(x.validFrom).toISOString(),validTo:new Date(x.validTo).toISOString(),serialNumber:x.serialNumber,fingerprint256:x.fingerprint256,subjectAltName:x.subjectAltName||'',pem:x.toString()};
 }
 export function assessChain(certificates,complete,now=Date.now()){
   const leaf=certificates[0],impacted=certificates.slice(1).filter(c=>c.ca&&c.p256);

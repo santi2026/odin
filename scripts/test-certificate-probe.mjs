@@ -5,7 +5,7 @@ assert.equal(hostnameFromInput('https://www.google.es/ruta'),'www.google.es');
 for(const value of ['https://127.0.0.1','https://2130706433','https://[::1]','https://foo.local','https://user:pass@google.com','https://google.com:8080','file:///etc/passwd'])assert.throws(()=>hostnameFromInput(value));
 for(const ip of ['127.0.0.1','10.1.1.1','100.64.1.1','169.254.169.254','172.16.0.1','192.168.1.1','198.18.0.1','224.1.1.1','::1','::ffff:127.0.0.1','fc00::1','2001:db8::1','2002:7f00:1::'])assert.equal(isPublicIP(ip),false,ip);
 for(const ip of ['1.1.1.1','8.8.8.8','2606:4700:4700::1111'])assert.equal(isPublicIP(ip),true,ip);
-const root=describeCertificate(rootCertificates[0]);assert.equal(root.ca,true);assert.ok(root.fingerprint256);assert.ok(root.pem.startsWith('-----BEGIN CERTIFICATE-----'));
+const root=describeCertificate(rootCertificates[0]);assert.equal(root.ca,true);assert.ok(root.fingerprint256);assert.match(root.serialNumber,/^[0-9A-F]+$/i);assert.ok(root.pem.startsWith('-----BEGIN CERTIFICATE-----'));
 const leaf={ca:false,p256:true,validTo:'2027-01-01T00:00:00.000Z'},ca={ca:true,p256:true,subject:'Authority'};
 assert.equal(assessChain([leaf],false,0).chromeP256,'incomplete-chain');assert.equal(assessChain([leaf,{...ca,p256:false}],true,0).chromeP256,'no-p256-ca-observed');assert.equal(assessChain([leaf,ca],false,0).chromeP256,'observed-p256-ca');
 let calls=0;await assert.rejects(inspectHost('example.com',{lookup:async()=>[{address:'127.0.0.1',family:4}],connect:()=>{calls++;}}),/públicas/);assert.equal(calls,0);
