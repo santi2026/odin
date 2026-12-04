@@ -134,6 +134,20 @@
       "icon": "↗",
       "featured": false,
       "preview": "<div class=\"web-extractor-cover\"><small>https://ejemplo.com</small><strong>Una página, todos sus datos</strong><div><span>META <b>12</b></span><span>IMÁGENES <b>24</b></span><span>ENLACES <b>48</b></span></div><i>HTML · TEXTO · TABLAS · CORREOS</i></div>"
+    },
+    {
+      "id": "U24",
+      "order": 24,
+      "slug": "certificados-web",
+      "category": "Digital",
+      "name": "Certificados web",
+      "description": "Revisa certificados, caducidad y autoridades de la cadena con el motor local, o abre un informe guardado.",
+      "status": "available",
+      "href": "/preview-certificates/",
+      "cover": "certificates",
+      "icon": "◇",
+      "featured": false,
+      "preview": "<div class=\"certificates-cover\"><small>CERTIFICADOS WEB · LOCAL</small><strong>HTTPS</strong><div><span>Web</span><i>→</i><span>Autoridad</span><i>→</i><span>Raíz</span></div><b>CADUCIDAD · CLAVES · CADENA</b></div>"
     }
   ]
 }

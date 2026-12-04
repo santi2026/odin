@@ -22,7 +22,11 @@
     "test:authenticator": "node scripts/test-authenticator.mjs",
     "preview:static": "npm run build:static && astro preview --host 127.0.0.1 --port 4176",
     "test:web-extractor": "node scripts/test-web-extractor.mjs",
-    "test:extractor-proxy": "node scripts/test-extractor-proxy.mjs"
+    "test:extractor-proxy": "node scripts/test-extractor-proxy.mjs",
+    "test:certificates": "node scripts/test-certificate-probe.mjs",
+    "probe:certificates": "node experiments/certificates/probe.mjs",
+    "certificates:local": "npm run build:static && node experiments/certificates/local-server.mjs",
+    "test:certificates-local": "node scripts/test-certificates-local.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

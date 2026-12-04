@@ -4,7 +4,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 
 - Producción: <https://odin.santiagosanz.info/>
 - Publicación: GitHub → Cloudflare Pages
-- Catálogo: 23 herramientas disponibles, numeradas de U01 a U23
+- Catálogo: 24 herramientas disponibles, numeradas de U01 a U24
 - Administración: acceso independiente desde la cabecera; no forma parte del catálogo ni recibe número U
 
 ## Herramientas
@@ -34,6 +34,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 | U21 | Zodiacos y tradiciones | Tiempo |
 | U22 | Autenticador TOTP | Digital |
 | U23 | Extractor web | Texto y datos |
+| U24 | Certificados web (motor local) | Digital |
 
 La fuente única del orden, numeración, categorías, rutas y textos es `catalog-data.json`. No se deben mantener listas paralelas.
 
@@ -78,3 +79,11 @@ Carga de URL: `functions/api/extract-html.js` acepta dominios públicos por HTTP
 Frenos adicionales en memoria por instancia: 10 consultas/minuto por IP, 100/minuto y 10.000/día en total. Son complementarios y se reinician o multiplican con las instancias: NO son un contador global ni un tope de facturación. No se contrata ningún servicio de pago. La cuota gratuita de Cloudflare (100.000 solicitudes/día compartidas) depende de que la cuenta esté en Workers Free; en una cuenta de pago estos frenos no garantizan coste cero. Antes de tráfico intenso comprobar el plan y sus límites de gasto en Cloudflare. La previsualización estática no ejecuta Functions. Pruebas: `npm run test:extractor-proxy`.
 
 Plan de la cuenta verificado en el panel el 2 de diciembre de 2026: Workers Gratuito (0 USD), 100.000 solicitudes/día. No se ha actualizado ni contratado ningún plan. Mantener Workers Free para que la cuota del proveedor bloquee el exceso sin facturación por uso.
+
+### Prueba técnica de certificados (sin publicar)
+
+Motor experimental propio, sin dependencias ni servicios externos: `npm run probe:certificates -- dominio.com otro-dominio.com`. Genera JSON con la cadena observada, clave de cada certificado, caducidad, coincidencia del dominio, confianza según Node, TLS negociado y presencia de autoridades P-256. Máximo 10 dominios distintos y conexiones secuenciales; sin peticiones HTTP ni acceso a redes privadas. Resuelve una vez y conecta a una IP pública fijada, conservando el dominio para SNI. Lee certificados inválidos únicamente para diagnosticarlos: el informe conserva el fallo de validación. No equivale al almacén de confianza ni al comportamiento futuro de Chrome. Una cadena incompleta no se clasifica como libre de autoridades P-256.
+
+Pruebas: `npm run test:certificates`. La interfaz `/preview-certificates/` tiene ficha en portada. Las consultas en vivo solo se ejecutan con el motor local; una publicación estática únicamente permite abrir informes. La extracción remota universal no es viable con las API nativas actuales de Workers: `getPeerCertificate` no está implementado y TCP bloquea las IP de Cloudflare. Antes de integrar la herramienta, elegir un servicio Node propio o una ejecución local; no usar un parser TLS 1.2 como sustituto universal, pues omitiría servidores y cadenas alternativas. No se ha modificado el alojamiento ni el plan gratuito. Referencias: [TLS de workerd](https://github.com/cloudflare/workerd/blob/main/src/node/internal/internal_tls_wrap.ts), [restricciones TCP](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/#considerations), [anuncio de Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/).
+
+Uso de Certificados web: ejecutar `npm run certificates:local` y abrir `http://127.0.0.1:4178/preview-certificates/`. El servidor escucha exclusivamente en 127.0.0.1, sirve solo `dist`, comprueba Host y Origin, no habilita CORS, acepta una consulta a la vez y limita el cuerpo a 8 KB. La interfaz cancela consultas, busca en resultados y exporta CSV/JSON y certificados PEM. No persiste resultados ni arranca procesos externos. El cierre del proceso detiene el servicio local. Pruebas del servicio: `npm run test:certificates-local`.
