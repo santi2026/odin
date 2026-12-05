@@ -55,6 +55,6 @@ export function createNetworkHandler(fetcher=fetch,allow=brake){return async({re
       if(!raw)throw Error('Demasiadas redirecciones del registro.');if(raw.errorCode)throw Error(raw.title||'No hay datos RDAP disponibles.');data={summary:rdapSummary(raw),raw,registry:address.origin};source='RDAP · directorio IANA · '+address.hostname;
     }
     return json({action,target:target.value,checkedAt:new Date().toISOString(),source,data});
-  }catch(error){return json({error:controller.signal.aborted?'El servicio no respondió en 15 segundos.':error.message},controller.signal.aborted?504:502);}finally{clearTimeout(timer);}
+  }catch(error){return json({error:controller.signal.aborted?'El servicio no respondió en 15 segundos.':error.message},controller.signal.aborted?504:424);}finally{clearTimeout(timer);}
 };}
 export const onRequest=createNetworkHandler();
