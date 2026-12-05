@@ -28,7 +28,8 @@
     "certificates:local": "npm run build:static && node experiments/certificates/local-server.mjs",
     "test:certificates-local": "node scripts/test-certificates-local.mjs",
     "test:certificates-online": "node scripts/test-certificates-online.mjs",
-    "test:certificates-package": "node scripts/test-certificates-package.mjs"
+    "test:certificates-package": "node scripts/test-certificates-package.mjs",
+    "test:network": "node scripts/test-network.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

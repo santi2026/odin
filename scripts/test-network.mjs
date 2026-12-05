@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {parseIP,formatIP,cidr,ipv4ToIPv6,ipScope,domainName,lookupTarget} from '../preview-ip/network-core.js';
+import {createNetworkHandler,rdapService,trafficBrake} from '../functions/api/network-tools.js';
+import {onRequestGet} from '../functions/api/my-ip.js';
+for(const bad of ['1.2.3','1.2.3.256','01.2.3.4','-1.2.3.4','1.2.3.4/24','1::2::3','1:2:3:4:5:6:7','1:2:3:4:5:6:7:8:9','12345::','::gg','::1%eth0',':1:2:3:4:5:6:7'])assert.throws(()=>parseIP(bad),bad);
+for(const [input,canonical]of [['0:0:0:0:0:0:0:0','::'],['2001:0DB8:0000:0000:1:0000:0000:1','2001:db8::1:0:0:1'],['::ffff:192.168.1.25','::ffff:c0a8:119'],['1:0:2:3:4:5:6:7','1:0:2:3:4:5:6:7']]){const ip=parseIP(input);assert.equal(formatIP(ip.value,ip.version),canonical);}
+const subnet=cidr('192.168.1.25/24');assert.equal(subnet.network,'192.168.1.0/24');assert.equal(subnet.mask,'255.255.255.0');assert.equal(subnet.wildcard,'0.0.0.255');assert.equal(subnet.usable,'254');assert.equal(subnet.firstHost,'192.168.1.1');assert.equal(subnet.lastHost,'192.168.1.254');assert.equal(subnet.broadcast,'192.168.1.255');
+assert.equal(cidr('10.0.0.1/31').usable,'2');assert.equal(cidr('10.0.0.1/31').firstHost,'10.0.0.0');assert.equal(cidr('10.0.0.1/31').broadcast,null);assert.equal(cidr('1.2.3.4/32').usable,'1');assert.equal(cidr('1.2.3.4/0').total,'4294967296');assert.equal(cidr('1.2.3.4/0').last,'255.255.255.255');
+assert.equal(cidr('2001:db8::abcd/64').network,'2001:db8::/64');assert.equal(cidr('2001:db8::abcd/64').last,'2001:db8::ffff:ffff:ffff:ffff');assert.equal(cidr('2001:db8::/64').total,'18446744073709551616');assert.equal(cidr('::/0').total,'340282366920938463463374607431768211456');assert.equal(cidr('::1/128').total,'1');assert.equal(cidr('::1/128').broadcast,null);
+for(const bad of ['1.2.3.4','1.2.3.4/-1','1.2.3.4/33','::/129','::/1.5','::/64/8'])assert.throws(()=>cidr(bad));
+assert.deepEqual(ipv4ToIPv6('192.168.1.25'),{ipv4:'192.168.1.25',mapped:'::ffff:192.168.1.25',hex:'::ffff:c0a8:119',expanded:'0000:0000:0000:0000:0000:ffff:c0a8:0119'});assert.throws(()=>ipv4ToIPv6('::1'));
+for(const ip of ['10.0.0.1','100.64.0.1','127.0.0.1','169.254.1.1','172.31.0.1','192.168.1.1','192.0.2.1','198.18.0.1','224.1.1.1','255.255.255.255','::','::1','::ffff:127.0.0.1','fe80::1','fc00::1','ff02::1','2001:db8::1','3fff::1'])assert.notEqual(ipScope(ip),'Pública',ip);
+for(const ip of ['8.8.8.8','1.1.1.1','2001:4860:4860::8888','2606:4700:4700::1111'])assert.equal(ipScope(ip),'Pública');
+assert.equal(domainName('https://www.Google.es/path?q=1'),'www.google.es');assert.equal(domainName('mañana.com'),'xn--maana-pta.com');
+for(const bad of ['localhost','test.local','https://user:pass@google.com','http://google.com:8080','javascript:alert(1)','127.0.0.1','[::1]','foo..com'])assert.throws(()=>domainName(bad));
+const bootstrap={services:[[['com'],['https://rdap.registry.test/']], [['net'],['https://other.registry.test/']]]};assert.equal(rdapService(bootstrap,lookupTarget('www.google.com')),'https://rdap.registry.test/');assert.throws(()=>rdapService(bootstrap,lookupTarget('google.es')));
+const ipBootstrap={services:[[['0.0.0.0/0'],['https://default.test/']], [['8.0.0.0/8'],['https://specific.test/']]]};assert.equal(rdapService(ipBootstrap,lookupTarget('8.8.8.8')),'https://specific.test/');
+const calls=[];const mock=async address=>{calls.push(String(address));const u=new URL(address);if(u.hostname==='dns.google')return Response.json({Status:0,Answer:u.searchParams.get('type')==='A'?[{name:'google.com.',type:1,data:'8.8.8.8',TTL:60}]:[]});if(u.hostname==='ipwho.is')return Response.json({success:true,ip:decodeURIComponent(u.pathname.slice(1)),country:'US',connection:{isp:'Google',asn:15169}});if(u.hostname==='data.iana.org')return Response.json(bootstrap);return Response.json({ldhName:'google.com',status:['active'],events:[{eventAction:'registration',eventDate:'1997-09-15T00:00:00Z'}],nameservers:[{ldhName:'ns1.google.com'}]});};
+const request=(action,target)=>({request:new Request('https://odin.test/api/network-tools?action='+action+'&target='+encodeURIComponent(target))});
+const handler=createNetworkHandler(mock,()=>true);
+let response=await handler(request('dns','google.com'));assert.equal(response.status,200);assert.equal((await response.json()).data.records[0].value,'8.8.8.8');assert.ok(calls.every(c=>!c.includes('http://')));
+response=await handler(request('geo','google.com'));let data=await response.json();assert.equal(data.data.ip,'8.8.8.8');assert.equal(data.data.isp,'Google');
+response=await handler(request('whois','google.com'));data=await response.json();assert.equal(data.data.summary.nameservers[0],'ns1.google.com');assert.equal(data.data.registry,'https://rdap.registry.test');
+for(const [action,target]of [['geo','127.0.0.1'],['whois','::ffff:10.0.0.1'],['dns','https://user:pass@example.com'],['bad','google.com']]){const before=calls.length;assert.equal((await handler(request(action,target))).status,400);assert.equal(calls.length,before);}
+assert.equal((await createNetworkHandler(mock,()=>false)(request('dns','google.com'))).status,429);
+assert.equal((await createNetworkHandler(async()=>Response.json({}, {status:429}),()=>true)(request('dns','google.com'))).status,502);
+const redirect=createNetworkHandler(async address=>String(address).includes('data.iana.org')?Response.json(bootstrap):new Response(null,{status:302,headers:{location:'http://127.0.0.1/private'}}),()=>true);response=await redirect(request('whois','google.com'));assert.equal(response.status,502);assert.match((await response.json()).error,/ajeno/);
+const huge=createNetworkHandler(async()=>new Response('x'.repeat(1024*1024+1)),()=>true);assert.equal((await huge(request('dns','google.com'))).status,502);
+const privateDNS=createNetworkHandler(async()=>Response.json({Status:0,Answer:[{name:'google.com.',type:1,data:'192.168.1.1',TTL:60}]}),()=>true);assert.equal((await privateDNS(request('geo','google.com'))).status,502);
+const missingDNS=createNetworkHandler(async()=>Response.json({Status:3}),()=>true);assert.match((await(await missingDNS(request('dns','missing.com'))).json()).error,/NXDOMAIN/);
+let now=0;const limit=trafficBrake(()=>now);for(let i=0;i<10;i++)assert.equal(limit('client'),true);assert.equal(limit('client'),false);now=60000;assert.equal(limit('client'),true);
+const myRequest=new Request('https://odin.test/api/my-ip',{headers:{'cf-connecting-ip':'1.1.1.1'}});myRequest.cf={city:'City',country:'ES',asn:13335,asOrganization:'Cloudflare'};data=await onRequestGet({request:myRequest}).json();assert.equal(data.ip,'1.1.1.1');assert.equal(data.provider,'Cloudflare');
+const html=await readFile('preview-ip/index.html','utf8');for(const key of ['my','dns','whois','connect','geo','convert','cidr']){assert.ok(html.includes('id="net-tab-'+key+'"'));assert.ok(html.includes('id="net-panel-'+key+'"'));}
+console.log('Redes: IPv4/IPv6, CIDR extremos y precisión, conversión, DNS, geolocalización, RDAP/IANA, destinos, cuotas, tamaño y Mi IP correctos.');

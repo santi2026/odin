@@ -53,9 +53,9 @@
       "preview": "<div class=\"moon-orbit\"><span class=\"moon-phase\" id=\"live-moon-disc\"></span></div><i id=\"live-moon-phase\">Fase actual</i>"
     },
     {
-      "id": "U19", "order": 19, "slug": "mi-ip", "category": "Digital", "name": "Mi IP",
-      "description": "Tu dirección pública y la información disponible de la conexión.", "status": "available", "href": "/preview-ip/", "cover": "ip", "icon": "⌁", "featured": false,
-      "preview": "<small>Tu IP pública</small><b id=\"live-public-ip\">Consultando…</b><i id=\"live-ip-type\">Conexión actual</i>"
+      "id": "U19", "order": 19, "slug": "mi-ip", "category": "Digital", "name": "Mi IP y redes",
+      "description": "Consulta IP, dominios y Whois; comprueba IPv6 y calcula subredes CIDR.", "status": "available", "href": "/preview-ip/", "cover": "ip", "icon": "⌁", "featured": false,
+      "preview": "<small>Tu IP pública</small><b id=\"live-public-ip\">Consultando…</b><i id=\"live-ip-type\">Conexión actual</i><small>DNS · WHOIS · IPv6 · CIDR</small>"
     },
     {
       "id": "U16", "order": 16, "slug": "codigos-qr", "category": "Digital", "name": "Códigos QR",

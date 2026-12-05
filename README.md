@@ -29,7 +29,7 @@ Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. 
 | U16 | Códigos QR | Digital |
 | U17 | Generador de contraseñas | Digital |
 | U18 | Identificadores y dígitos de control | Digital |
-| U19 | Mi IP | Digital |
+| U19 | Mi IP y redes | Digital |
 | U20 | Calculadora | Cálculo |
 | U21 | Zodiacos y tradiciones | Tiempo |
 | U22 | Autenticador TOTP | Digital |
@@ -97,3 +97,19 @@ Pruebas: `test:certificates`, `test:certificates-online`, `test:certificates-loc
 Referencias: [Domainee](https://domainee.dev/free-apis/ssl-certificate-checker), [límites de sockets en Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/#considerations), [SSL Labs](https://www.ssllabs.com/ssltest/), [SSL Shopper](https://www.sslshopper.com/ssl-checker.html).
 
 Contraste manual realizado el 4 de diciembre de 2026 para odin.santiagosanz.info: SSL Labs (servidor 104.21.78.4, nota A) muestra certificados RSA/WR1 y ECDSA/WE1. El ECDSA coincide con ODÍN por SHA-256 `9c5f267df49a26e98bccecaee730a5d1e520ac3f902461626956d84822f1e46c`, serie `75a208903df78633135ef3277b8033c3` y caducidad `2027-02-12T07:13:55Z`. SSL Shopper coincide en emisor WE1, serie y 69 días restantes; muestra la fecha civil anterior, compatible con otra zona horaria, cuya configuración no se ha verificado. La nota de SSL Labs no se reproduce en ODÍN: el motor no realiza esa auditoría completa. No se afirma que todas las IP ni todas las cadenas posibles estén comprobadas. Mejoras incorporadas: serie, fechas UTC explícitas, enlaces externos por dominio y texto que distingue raíz ausente de fallo de confianza.
+
+### Mi IP y redes (U19)
+
+Siete pestañas en /preview-ip/ y /herramientas/mi-ip/: Mi IP y datos básicos del navegador; dominio a A/AAAA/CNAME; Whois mediante RDAP para dominio registrado o IP; conectividad IPv4/IPv6 desde el visitante; ubicación aproximada de IP o dominio con selector de direcciones; IPv4 mapeada a IPv6; y CIDR IPv4/IPv6. Mantiene el catálogo y su identificador U19. Ancho compartido de 1180 px, cabecera estándar y temas día/noche.
+
+Conversión y CIDR usan BigInt en el navegador (sin enumerar rangos ni enviar datos). IPv4 /31 admite los dos extremos para punto a punto, /32 un host; IPv6 no tiene broadcast y muestra el total de direcciones, sin prometer que todas sean asignables. La conversión mapeada no habilita conectividad IPv6. No hay historial ni ajustes nuevos que incorporar a las copias.
+
+/api/my-ip usa exclusivamente la petición Cloudflare (cabecera CF-Connecting-IP y request.cf). Si no está disponible, el navegador consulta api64.ipify.org solo para obtener su IP, sin ubicación. /api/network-tools admite DNS, Whois y localización: Google Public DNS (A y AAAA, EDNS subnet 0.0.0.0/0), registros RDAP elegidos desde los directorios IANA dns/ipv4/ipv6, e ipwho.is (endpoint gratuito, sin cuenta; anuncia 1.000 consultas/día, sin SLA). Solo se contacta con endpoints fijos o registros del directorio IANA; las redirecciones RDAP se limitan a sus orígenes HTTPS oficiales. No se consulta el servidor del dominio introducido. IP privadas o reservadas se rechazan para consultas externas.
+
+Límites: una consulta por formulario, 15 s en el servidor, respuesta máxima 1 MB, 10 consultas/minuto por IP visitante y frenos por instancia de 100/minuto y 10.000/día. Los contadores son volátiles por instancia, no una cuota global ni un límite de facturación. Cloudflare continúa en Free; no se contratan planes ni se usan claves de pago. No hay almacenamiento, registros propios de consultas ni reintentos automáticos. Los proveedores aplican sus políticas y cuotas. Algunos ccTLD no ofrecen RDAP y algunos campos personales están ocultos; se explica sin inventar datos.
+
+La prueba IPv6 usa api.ipify.org (IPv4) y api6.ipify.org (solo IPv6), directamente desde el navegador y con límite de 8 s. Un fallo significa que no se pudo confirmar la conexión, no demuestra ausencia de IPv6. La ubicación es de red/servidor, no de personas. El usuario ve fuentes y limitaciones, puede copiar resultados y descargar JSON.
+
+Validación: npm run test:network (direcciones inválidas, formatos IPv6, /0 /31 /32 /64 /128, rangos grandes exactos, DNS/geo/RDAP, orígenes, cuotas, tamaño y Mi IP); npm run build; npm run build:static; npm run test:theme. Prueba real del 5-12-2026 con www.google.es, google.com y 8.8.8.8: DNS, RDAP de Verisign y ARIN y localización correctos. Revisadas las siete pestañas en navegador, incluido selector geo IPv6 y temas día/noche. La prueba de conectividad confirmó IPv4; no confirmó IPv6 en el entorno de prueba, sin deducir una causa.
+
+Referencias: [Google DNS](https://developers.google.com/speed/public-dns/docs/doh/json), [IANA RDAP](https://www.iana.org/assignments/rdap-dns), [ipwho.is](https://ipwhois.io/documentation), [ipify](https://www.ipify.org/), [IPv6 RFC 4291](https://www.rfc-editor.org/rfc/rfc4291.html), [formato RFC 5952](https://www.rfc-editor.org/rfc/rfc5952.html), [IPv4 /31 RFC 3021](https://www.rfc-editor.org/rfc/rfc3021.html).
