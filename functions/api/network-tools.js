@@ -1,4 +1,4 @@
-import {domainName,lookupTarget,parseIP,formatIP,ipScope,inSubnet,rdapSummary} from '../../preview-ip/network-core.js';
+import {domainName,lookupTarget,ipScope,inSubnet,rdapSummary} from '../../preview-ip/network-core.js';
 
 const MAX_BYTES=1024*1024;
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','cdn-cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -37,22 +37,21 @@ export function createNetworkHandler(fetcher=fetch,allow=brake){return async({re
     if(action==='geo'){
       let candidates=[];if(target.kind==='domain'){const result=await dns(target.value);candidates=result.records.filter(r=>r.type==='A'||r.type==='AAAA').map(r=>r.value);if(!candidates.length)throw Error('El dominio no publica direcciones A ni AAAA.');}else candidates=[target.value];
       const selected=candidates.find(ip=>{try{return ipScope(ip)==='Pública';}catch{return false;}});if(!selected)throw Error('No se ha encontrado una dirección pública para localizar.');
-      const result=await get('https://ipwho.is/'+encodeURIComponent(selected));if(result.success!==true)throw Error(result.message||'La ubicación no está disponible.');
-      if(formatIP(parseIP(result.ip).value,parseIP(result.ip).version)!==formatIP(parseIP(selected).value,parseIP(selected).version))throw Error('La respuesta no corresponde a la IP solicitada.');
-      data={ip:result.ip,addresses:candidates,country:result.country,region:result.region,city:result.city,latitude:result.latitude,longitude:result.longitude,isp:result.connection?.isp,org:result.connection?.org,asn:result.connection?.asn,timezone:result.timezone?.id};source='ipwho.is'+(target.kind==='domain'?' · resolución: Google Public DNS':'');
+      data={ip:selected,addresses:candidates,queryURL:'https://ipwho.is/'+encodeURIComponent(selected)};source='ipwho.is'+(target.kind==='domain'?' · resolución: Google Public DNS':'');
     }
     if(action==='whois'){
       const family=target.kind==='domain'?'dns':target.ip.version===4?'ipv4':'ipv6';
       const bootstrap=await get('https://data.iana.org/rdap/'+family+'.json');
       const base=rdapService(bootstrap,target),allowed=new Set(bootstrap.services.flatMap(s=>s[1]).filter(u=>u.startsWith('https://')).map(u=>new URL(u).origin));
       let address=new URL((target.kind==='domain'?'domain/':'ip/')+encodeURIComponent(target.value),base.endsWith('/')?base:base+'/'),raw;
+      if(target.kind==='ip'){data={queryURL:address.href,registry:address.origin};}else{
       for(let i=0;i<4;i++){
         if(address.protocol!=='https:'||address.username||address.password||address.port||!allowed.has(address.origin))throw Error('El registro redirige a un destino ajeno al directorio oficial.');
         const response=await fetcher(address.href,{...options,headers:{accept:'application/rdap+json, application/json'}});
         if([301,302,303,307,308].includes(response.status)){const location=response.headers.get('location');await response.body?.cancel();if(!location)throw Error('Redirección RDAP sin destino.');address=new URL(location,address);continue;}
         raw=await readJSON(response);break;
       }
-      if(!raw)throw Error('Demasiadas redirecciones del registro.');if(raw.errorCode)throw Error(raw.title||'No hay datos RDAP disponibles.');data={summary:rdapSummary(raw),raw,registry:address.origin};source='RDAP · directorio IANA · '+address.hostname;
+      if(!raw)throw Error('Demasiadas redirecciones del registro.');if(raw.errorCode)throw Error(raw.title||'No hay datos RDAP disponibles.');data={summary:rdapSummary(raw),raw,registry:address.origin};}source='RDAP · directorio IANA · '+address.hostname;
     }
     return json({action,target:target.value,checkedAt:new Date().toISOString(),source,data});
   }catch(error){return json({error:controller.signal.aborted?'El servicio no respondió en 15 segundos.':error.message},controller.signal.aborted?504:424);}finally{clearTimeout(timer);}
