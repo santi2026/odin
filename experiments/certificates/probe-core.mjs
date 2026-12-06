@@ -1,3 +1,4 @@
+import {negotiatedGroup,probeGroups,assessPQC,capabilities} from './pqc-probe.mjs';
 import tls from 'node:tls';
 import dns from 'node:dns/promises';
 import {isIP} from 'node:net';
@@ -24,13 +25,13 @@ export function assessChain(certificates,complete,now=Date.now()){
   const leaf=certificates[0],impacted=certificates.slice(1).filter(c=>c.ca&&c.p256);
   return {leafP256:Boolean(leaf?.p256),p256Authorities:impacted.map(c=>c.subject),chromeP256:impacted.length?'observed-p256-ca':complete?'no-p256-ca-observed':'incomplete-chain',daysRemaining:leaf?Math.floor((Date.parse(leaf.validTo)-now)/86400000):null,chainComplete:complete};
 }
-export async function inspectHost(input,{timeout=8000,lookup=dns.lookup,connect=tls.connect,signal}={}){
+export async function inspectHost(input,{timeout=8000,lookup=dns.lookup,connect=tls.connect,signal,pqc=false}={}){
   signal?.throwIfAborted();const hostname=hostnameFromInput(input),checkedAt=new Date().toISOString();
   // Resolve once, reject private answers and connect to a pinned IP. SNI remains the hostname.
   let dnsTimer,answers;try{answers=await Promise.race([lookup(hostname,{all:true}),new Promise((_,reject)=>{dnsTimer=setTimeout(()=>reject(Error('Tiempo agotado al resolver el dominio.')),timeout);})]);}finally{clearTimeout(dnsTimer);}
   signal?.throwIfAborted();if(!answers.length||answers.some(a=>!isPublicIP(a.address)))throw Error('El dominio no resuelve exclusivamente a direcciones públicas.');
   const selected=answers.find(a=>a.family===4)||answers[0];
-  return new Promise((resolve,reject)=>{
+  const result=await new Promise((resolve,reject)=>{
     let socket;const cancel=()=>socket?.destroy(Error('Análisis cancelado.'));signal?.addEventListener('abort',cancel,{once:true});const timer=setTimeout(()=>socket?socket.destroy(Error('Tiempo agotado en la conexión TLS.')):reject(Error('Tiempo agotado.')),timeout);
     try{socket=connect({host:selected.address,port:443,servername:hostname,rejectUnauthorized:false},()=>{
       try{const certificates=[],seen=new Set();let peer=socket.getPeerCertificate(true),complete=false;
@@ -38,14 +39,16 @@ export async function inspectHost(input,{timeout=8000,lookup=dns.lookup,connect=
           if(x.subject===x.issuer&&x.verify(x.publicKey)){complete=true;break;}peer=peer.issuerCertificate;}
         if(!certificates.length)throw Error('El servidor no ha proporcionado un certificado.');
         const leaf=new X509Certificate(certificates[0].pem),hostnameMatches=Boolean(leaf.checkHost(hostname));
-        resolve({hostname,checkedAt,ip:selected.address,tls:socket.getProtocol(),cipher:socket.getCipher()?.name,trustedByNode:Boolean(socket.authorized),validationError:socket.authorized?null:String(socket.authorizationError||'No validado'),hostnameMatches,certificates,...assessChain(certificates,complete)});
+        resolve({hostname,checkedAt,ip:selected.address,negotiatedGroup:negotiatedGroup(socket),tls:socket.getProtocol(),cipher:socket.getCipher()?.name,trustedByNode:Boolean(socket.authorized),validationError:socket.authorized?null:String(socket.authorizationError||'No validado'),hostnameMatches,certificates,...assessChain(certificates,complete)});
       }catch(error){reject(error);}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);socket.destroy();}
     });socket.on('error',error=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);reject(error);});}
     catch(error){clearTimeout(timer);signal?.removeEventListener('abort',cancel);reject(error);}
   });
+  const probes=pqc?await probeGroups(hostname,selected,{connect,timeout,signal}):[];
+  return {...result,pqc:assessPQC(result.negotiatedGroup,probes,pqc)};
 }
 export async function inspectList(inputs,options){
   const hosts=[...new Set(inputs.map(hostnameFromInput))];if(hosts.length>10)throw Error('Máximo 10 dominios distintos por consulta.');
   const results=[];for(const hostname of hosts){options?.signal?.throwIfAborted();try{results.push(await inspectHost(hostname,options));}catch(error){results.push({hostname,checkedAt:new Date().toISOString(),error:error.message,chromeP256:'not-checked'});}}
-  return {version:1,engine:'node-tls',checkedAt:new Date().toISOString(),notice:'Instantánea de la conexión observada. La cadena puede variar entre clientes y cambiar al renovar. No es una certificación de compatibilidad con Chrome ni una auditoría poscuántica.',results};
+  return {version:1,engine:'node-tls',runtime:capabilities(),checkedAt:new Date().toISOString(),notice:'Instantánea de la conexión observada. La cadena puede variar entre clientes y cambiar al renovar. No es una certificación de compatibilidad con Chrome ni una auditoría completa. PQC describe solo el intercambio observado; no certifica la autenticación ni el servidor de origen.',results};
 }

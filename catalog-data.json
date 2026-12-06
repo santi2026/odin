@@ -141,7 +141,7 @@
       "slug": "certificados-web",
       "category": "Digital",
       "name": "Certificados web",
-      "description": "Consulta certificados online con Domainee o analiza su cadena con el motor local avanzado.",
+      "description": "Consulta certificados, contrasta otros motores y comprueba el intercambio poscuántico con el analizador local.",
       "status": "available",
       "href": "/preview-certificates/",
       "cover": "certificates",
