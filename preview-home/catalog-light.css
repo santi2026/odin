@@ -1,0 +1,79 @@
+/* The illustrations use a day palette while retaining their individual layouts. */
+html[data-theme="light"] .catalog-v2 .tool-cover {
+  --cover-tint: #e5edf9;
+  --cover-ink: #24487b;
+  --cover-line: #b7c8df;
+  --cover-paper: #fff;
+  --cover-muted: #405673;
+  --gold: #805b18;
+  --blue: var(--cover-ink);
+  --text: var(--cover-ink);
+  --muted: var(--cover-muted);
+  background: var(--cover-tint);
+  border-bottom-color: var(--cover-line);
+}
+
+html[data-theme="light"] .catalog-v2 [data-category="Cálculo"] .tool-cover {
+  --cover-tint: #f5ecd9;
+  --cover-ink: #725115;
+  --cover-line: #d7c5a5;
+}
+
+html[data-theme="light"] .catalog-v2 [data-category="Texto y datos"] .tool-cover {
+  --cover-tint: #ede8f8;
+  --cover-ink: #57417c;
+  --cover-line: #cbbfdf;
+}
+
+html[data-theme="light"] .catalog-v2 [data-category="Digital"] .tool-cover {
+  --cover-tint: #e3f1ec;
+  --cover-ink: #245c4b;
+  --cover-line: #b3cec3;
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover :is(.cover-preview, b, strong, code) {
+  color: var(--cover-ink);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover :is(small, i, .cover-code, .cover-timer span, .auth-cover-ui > span) {
+  color: var(--cover-muted);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover .cover-code {
+  right: auto;
+  left: .75rem;
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover .password-window > span {
+  color: var(--cover-muted);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover :is(
+  .calendar-cover, .qr-cover-actions span, .html-source, .html-output, .codec-input, .codec-stack > *,
+  .password-window, .identity-doc, .identity-types > *, .text-workshop-tabs > *, .text-workshop-sheet,
+  .expense-ledger > *, .expense-settlement, .json-mini-code, .json-mini-table,
+  .calculator-cover, .calculator-cover-screen, .calculator-cover-keys > :not(em),
+  .zodiac-cover > div, .auth-cover-ui, .web-extractor-cover, .certificates-cover,
+  .certificates-cover span
+),
+html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-clock, .cover-ip) .cover-preview,
+html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-world, .cover-dates, .cover-convert) .cover-preview > span {
+  color: var(--cover-ink);
+  background: var(--cover-paper);
+  border-color: var(--cover-line);
+  box-shadow: none;
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover :is(.json-mini-table > *, .web-extractor-cover span, .auth-cover-ui > div) {
+  background: var(--cover-tint);
+  color: var(--cover-ink);
+  border-color: var(--cover-line);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover :is(.focus-ring, .moon-orbit) {
+  border-color: var(--cover-line);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover .focus-ring {
+  border-top-color: var(--cover-ink);
+}
