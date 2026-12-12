@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {ageForOccurrence,nextOccurrence,normalizeCountdownState,occurrenceForYear,personalEventsForDate} from '../countdown-data.js';
-import {dueGeneralEvents,isGeneralEventEnabled,nextGeneralEvents} from '../countdown-general.js';
+import {countdownEventName,dueGeneralEvents,isGeneralEventEnabled,nextGeneralEvents} from '../countdown-general.js';
 import {BACKUP_FORMAT,applySections,buildBackup,countdownsToCsv,parseImport,validateImportedSections} from '../preview-admin/admin-core.js';
 
 const birthday={id:'b1',name:'Ana',category:'birthday',year:1979,month:11,day:14,time:'00:00',annual:true,yearKnown:true,enabled:true};
@@ -46,4 +46,16 @@ const calendarStorage={getItem:key=>key==='odin-calendar-v1'?JSON.stringify({loc
 const general=nextGeneralEvents(new Date(2026,10,15,12),calendarStorage);
 for(const name of ['Navidad','Año Nuevo','Fiesta del Trabajo','Fiesta Nacional de España','Diada Nacional de Cataluña','Fiesta de la Comunidad de Madrid','Festivo local de prueba','Jueves Santo','Viernes Santo','Lunes de Pascua Florida','Cambio al horario de verano'])assert.ok(general.some(item=>item.name===name),`Falta ${name}`);
 assert.ok(!general.some(item=>item.name==='Vacaciones'));assert.equal(new Set(general.map(item=>item.id)).size,general.length);assert.equal(isGeneralEventEnabled({defaults:{'new-year':false}},'new-year'),false);assert.ok(dueGeneralEvents(new Date(2026,11,25,12),calendarStorage).some(item=>item.name==='Navidad'));
+const christmas=general.find(item=>item.id==='christmas');
+assert.equal(countdownEventName(christmas,'es'),'Navidad');
+assert.equal(countdownEventName(christmas,'ca'),'Nadal');
+assert.equal(countdownEventName(christmas,'en'),'Christmas Day');
+assert.equal(christmas.name,'Navidad');
+assert.equal(countdownEventName({...birthday,name:'Navidad'},'en'),'Navidad');
+const renamedLocal=general.find(item=>item.id==='calendar-other-local');
+assert.equal(countdownEventName(renamedLocal,'ca'),'Festivo local de prueba');
+const seedStorage={getItem:()=>null};
+const localSeed=nextGeneralEvents(new Date(2026,8,1,12),seedStorage).find(item=>item.id==='calendar-other-official-local-barcelona-2026-merce');
+assert.equal(countdownEventName(localSeed,'en'),'Public holiday in Barcelona · La Mercè');
+assert.equal(countdownEventName({...localSeed,name:'La Mercè amb la família'},'en'),'La Mercè amb la família');
 console.log('COUNTDOWN_TESTS=PASS');

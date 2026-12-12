@@ -2,7 +2,9 @@ import {localStorage} from '../profile-store.js?v=2';
 import {language, locale, say} from '../language.js';
 import {catalogCopy, categoryLabel, translateCatalogShell} from './catalog-language.js';
 import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2&profiles=2';
-import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1&profiles=2';
+import {countdownEventName,isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=2&profiles=2';
+import {calendarLabel} from '/calendar-data.js?v=3';
+import {moonForDate} from '/preview-zodiac/zodiac-core.js';
 
 const catalogResponse = await fetch('/catalog-data.json?v=1', { cache: 'no-store' });
 if (!catalogResponse.ok) throw new Error('No se pudo cargar el catálogo de ODÍN.');
@@ -85,7 +87,7 @@ updateAlarmCover(); setInterval(updateAlarmCover,1000);
 
 function updateFocusCover(){
   const value=document.querySelector('#live-focus-time'),unit=document.querySelector('#live-focus-unit'),label=document.querySelector('#live-focus-phase');if(!value||!unit||!label)return;
-  try{const state=JSON.parse(localStorage.getItem('odin-focus-v1')),session=state?.session;if(!session)return;const remaining=session.running?Math.max(0,session.endAt-Date.now()):session.remaining;const seconds=Math.ceil(remaining/1000);value.textContent=seconds>=60?Math.ceil(seconds/60):seconds;unit.textContent=seconds>=60?'min':'s';const phase=session.phase==='focus'?say("Concentración", "Concentració", "Focus"):session.phase==='short'?say("Descanso corto", "Descans curt", "Short break"):say("Descanso largo", "Descans llarg", "Long break");label.textContent=session.running?`${phase} · En marcha`:session.phase==='focus'?`Sesión ${session.sessionIndex} de ${state.settings.sessions}`:phase;value.closest('.tool-cover')?.classList.toggle('is-cover-active',session.running);}catch{}
+  try{const state=JSON.parse(localStorage.getItem('odin-focus-v1')),session=state?.session;if(!session)return;const remaining=session.running?Math.max(0,session.endAt-Date.now()):session.remaining;const seconds=Math.ceil(remaining/1000);value.textContent=seconds>=60?Math.ceil(seconds/60):seconds;unit.textContent=seconds>=60?'min':'s';const phase=session.phase==='focus'?say("Concentración", "Concentració", "Focus"):session.phase==='short'?say("Descanso corto", "Descans curt", "Short break"):say("Descanso largo", "Descans llarg", "Long break");label.textContent=session.running?say(`${phase} · En marcha`, `${phase} · En marxa`, `${phase} · Running`):session.phase==='focus'?say(`Sesión ${session.sessionIndex} de ${state.settings.sessions}`, `Sessió ${session.sessionIndex} de ${state.settings.sessions}`, `Session ${session.sessionIndex} of ${state.settings.sessions}`):phase;value.closest('.tool-cover')?.classList.toggle('is-cover-active',session.running);}catch{}
 }
 updateFocusCover();setInterval(updateFocusCover,500);
 
@@ -94,7 +96,7 @@ function upcomingCountdowns(){
   items.push(...nextGeneralEvents().filter(item=>isGeneralEventEnabled(state,item.id)));
   const seen=new Set();return items.sort((a,b)=>a.targetAt-b.targetAt).filter(item=>{const key=`${new Date(item.targetAt).toDateString()}:${item.name.toLocaleLowerCase('es')}`;if(seen.has(key))return false;seen.add(key);return true});
 }
-function updateCountdownCover(){const name=document.querySelector('#live-countdown-name'),days=document.querySelector('#live-countdown-days'),unit=document.querySelector('#live-countdown-unit');if(!name||!days||!unit)return;const next=upcomingCountdowns()[0];if(!next){name.textContent=say("Sin acontecimientos", "Sense esdeveniments", "No events");days.textContent='--';unit.textContent=say("días", "dies", "days");return;}const remaining=next.targetAt-Date.now(),dayCount=Math.ceil(remaining/86400000);name.textContent=next.name;days.textContent=dayCount;unit.textContent=dayCount===1?say("día", "dia", "day"):say("días", "dies", "days");}
+function updateCountdownCover(){const name=document.querySelector('#live-countdown-name'),days=document.querySelector('#live-countdown-days'),unit=document.querySelector('#live-countdown-unit');if(!name||!days||!unit)return;const next=upcomingCountdowns()[0];if(!next){name.textContent=say("Sin acontecimientos", "Sense esdeveniments", "No events");days.textContent='--';unit.textContent=say("días", "dies", "days");return;}const remaining=next.targetAt-Date.now(),dayCount=Math.ceil(remaining/86400000);name.textContent=countdownEventName(next,language);days.textContent=dayCount;unit.textContent=dayCount===1?say("día", "dia", "day"):say("días", "dies", "days");}
 updateCountdownCover();setInterval(updateCountdownCover,30000);window.addEventListener('odin:countdowns-updated',updateCountdownCover);window.addEventListener('odin:calendar-updated',updateCountdownCover);
 
 async function updatePublicIp() {
@@ -115,12 +117,11 @@ updatePublicIp();
 
 function updateMoonCover(){
   const label=document.querySelector('#live-moon-phase'),disc=document.querySelector('#live-moon-disc');if(!label||!disc)return;
-  const month=29.530588853,epoch=Date.UTC(2000,0,6,18,14),fraction=(((Date.now()-epoch)/86400000/month)%1+1)%1,illumination=(1-Math.cos(2*Math.PI*fraction))/2;
-  const names=[[.0339,'Luna nueva'],[.2161,'Creciente'],[.2839,'Cuarto creciente'],[.4661,'Gibosa creciente'],[.5339,'Luna llena'],[.7161,'Gibosa menguante'],[.7839,'Cuarto menguante'],[.9661,'Menguante']];
-  label.textContent=`${(names.find(([limit])=>fraction<limit)||names[0])[1]} · ${Math.round(illumination*100)} %`;
+  const {name,fraction,illumination}=moonForDate(new Date());
+  label.textContent=`${name} · ${Math.round(illumination*100)} %`;
   disc.style.setProperty('--moon-light',`${Math.round(illumination*100)}%`);disc.classList.toggle('is-waning',fraction>.5);
 }
 updateMoonCover();setInterval(updateMoonCover,60000);
 
-function updateCalendarCover(){const month=document.querySelector('#live-calendar-month'),next=document.querySelector('#live-calendar-next');if(!month||!next)return;const now=new Date(),names=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];month.textContent=`${names[now.getMonth()]} ${now.getFullYear()}`;const annual=[[0,1,'Año Nuevo'],[0,6,'Reyes'],[4,1,'Día del Trabajo'],[7,15,'Asunción'],[9,12,'Fiesta Nacional'],[10,1,'Todos los Santos'],[11,6,'Constitución'],[11,8,'Inmaculada'],[11,25,'Navidad']];let items=[];for(const add of [0,1])for(const [m,d,name] of annual){const date=new Date(now.getFullYear()+add,m,d);if(date>now)items.push({date,name})}items.sort((a,b)=>a.date-b.date);const item=items[0],days=Math.ceil((item.date-now)/86400000);next.textContent=`${item.name} · ${days} ${days===1?say("día", "dia", "day"):say("días", "dies", "days")}`;}
+function updateCalendarCover(){const month=document.querySelector('#live-calendar-month'),next=document.querySelector('#live-calendar-next');if(!month||!next)return;const now=new Date(),names=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];const monthName=language==='es'?names[now.getMonth()]:new Intl.DateTimeFormat(locale,{month:'short'}).format(now).toLocaleUpperCase(locale);month.textContent=`${monthName} ${now.getFullYear()}`;const annual=[[0,1,'Año Nuevo'],[0,6,'Reyes'],[4,1,'Día del Trabajo'],[7,15,'Asunción'],[9,12,'Fiesta Nacional'],[10,1,'Todos los Santos'],[11,6,'Constitución'],[11,8,'Inmaculada'],[11,25,'Navidad']];let items=[];for(const add of [0,1])for(const [m,d,name] of annual){const date=new Date(now.getFullYear()+add,m,d);if(date>now)items.push({date,name})}items.sort((a,b)=>a.date-b.date);const item=items[0],days=Math.ceil((item.date-now)/86400000);next.textContent=`${calendarLabel(item.name,language)} · ${days} ${days===1?say("día", "dia", "day"):say("días", "dies", "days")}`;}
 updateCalendarCover();setInterval(updateCalendarCover,3600000);

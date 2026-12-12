@@ -1,5 +1,5 @@
 import {localStorage} from './profile-store.js?v=2';
-import {LOCAL_HOLIDAY_SEED_VERSION,officialEventsForYear,officialLocalPeriods} from './calendar-data.js?v=2';
+import {LOCAL_HOLIDAY_SEED_VERSION,calendarLabel,calendarPeriodName,officialEventsForYear,officialLocalPeriods} from './calendar-data.js?v=3';
 
 const CALENDAR_KEY='odin-calendar-v1';
 const pad=value=>String(value).padStart(2,'0');
@@ -49,3 +49,11 @@ export function dueGeneralEvents(now=new Date(),storage=localStorage){
 }
 
 export function generalEventDateKey(item){return dateKey(new Date(item.targetAt))}
+
+export function countdownEventName(item, language) {
+  if (!item.general) return item.name;
+  if (item.source === 'other') {
+    return calendarPeriodName({id: item.id.slice('calendar-other-'.length), name: item.name}, language);
+  }
+  return calendarLabel(item.name, language);
+}

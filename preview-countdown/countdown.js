@@ -1,5 +1,7 @@
-import {COUNTDOWN_CATEGORIES,COUNTDOWN_MAX,categoryInfo,nextOccurrence,normalizeCountdownItem,occurrenceLabel,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2&profiles=2';
-import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1&profiles=2';
+import {COUNTDOWN_MAX,ageForOccurrence,anniversaryYears,categoryInfo,nextOccurrence,normalizeCountdownItem,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2&profiles=2';
+import {countdownEventName,isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=2&profiles=2';
+import {calendarLabel} from '/calendar-data.js?v=3';
+import {language,locale,say} from '../language.js';
 
 const $=selector=>document.querySelector(selector);
 let state=readCountdownState(),editingId=null,activeFilter='all';
@@ -11,19 +13,38 @@ function generalItems(){return generalCatalog().filter(item=>isGeneralEventEnabl
 function personalItems(){return state.personal.filter(item=>item.enabled!==false).map(item=>{const occurrence=nextOccurrence(item);return occurrence?{...item,...occurrence}:null}).filter(Boolean)}
 function allItems(){const seen=new Set();return[...personalItems(),...generalItems()].filter(item=>{const key=`${dateKey(new Date(item.targetAt))}:${searchable(item.name)}`;if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.targetAt-b.targetAt||a.name.localeCompare(b.name,'es'))}
 function parts(targetAt){const diff=Math.max(0,targetAt-Date.now()),total=Math.floor(diff/1000);return{days:Math.floor(total/86400),hours:Math.floor(total/3600)%24,minutes:Math.floor(total/60)%60,due:dateKey(new Date(targetAt))===dateKey(new Date())||targetAt<=Date.now()}}
-function dateLabel(targetAt){return new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(targetAt)}
+function dateLabel(targetAt){return new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(targetAt)}
 function save(){state=writeCountdownState(state);window.dispatchEvent(new Event('odin:countdowns-updated'))}
-function categoryMeta(item){return item.general?{label:'Generales',color:'#d6b35d'}:categoryInfo(item.category)}
-function itemDetail(item){if(item.general)return item.detail||'Calendario';const detail=occurrenceLabel(item,item.occurrenceYear);if(item.category==='birthday'&&detail&&!detail.startsWith('Edad'))return`Cumple ${detail}`;if(item.category==='anniversary'&&detail&&!detail.startsWith('Se'))return`${detail} de aniversario`;return detail}
+function categoryMeta(item){
+  if(item.general)return{label:say('Generales','Generals','General'),color:'#d6b35d'};
+  const {label,color}=categoryInfo(item.category);
+  return{label:calendarLabel(label,language),color};
+}
+function itemDetail(item){
+  if(item.general)return calendarLabel(item.detail||'Calendario',language);
+  if(item.category==='birthday'){
+    const age=ageForOccurrence(item,item.occurrenceYear);
+    if(age!==null)return say(`Cumple ${age} ${age===1?'año':'años'}`,`Fa ${age} ${age===1?'any':'anys'}`,`Turns ${age}`);
+    if(item.yearKnown===false)return say('Edad no indicada','Edat no indicada','Age not specified');
+  }
+  if(item.category==='anniversary'){
+    const years=anniversaryYears(item,item.occurrenceYear);
+    if(years!==null)return say(`${years} ${years===1?'año':'años'} de aniversario`,`${years} ${years===1?'any':'anys'} d’aniversari`,`${years}-year anniversary`);
+  }
+  return item.annual?say('Se repite cada año','Es repeteix cada any','Repeats every year'):'';
+}
 
 function render(){
-  const items=allItems(),query=searchable($('#event-search').value.trim()),filtered=items.filter(item=>(activeFilter==='all'||item.category===activeFilter)&&(!query||searchable(item.name).includes(query))),list=$('#countdown-list');
-  $('#personal-count').textContent=`${state.personal.length} de ${COUNTDOWN_MAX}`;$('#event-total').textContent=`${filtered.length} ${filtered.length===1?'acontecimiento':'acontecimientos'}`;
-  const nearest=items[0];$('#nearest-summary').textContent=nearest?`${nearest.name} · ${Math.max(0,Math.ceil((nearest.targetAt-Date.now())/86400000))} d`:'Sin acontecimientos';
+  const items=allItems(),query=searchable($('#event-search').value.trim()),filtered=items.filter(item=>(activeFilter==='all'||item.category===activeFilter)&&(!query||[item.name,countdownEventName(item,language)].some(name=>searchable(name).includes(query)))),list=$('#countdown-list');
+  const count=state.personal.length;
+  $('#personal-count').textContent=say(`${count} de ${COUNTDOWN_MAX}`,`${count} de ${COUNTDOWN_MAX}`,`${count} of ${COUNTDOWN_MAX}`);
+  const unit=filtered.length===1?say('acontecimiento','esdeveniment','event'):say('acontecimientos','esdeveniments','events');
+  $('#event-total').textContent=`${filtered.length} ${unit}`;
+  const nearest=items[0];$('#nearest-summary').textContent=nearest?`${countdownEventName(nearest,language)} · ${Math.max(0,Math.ceil((nearest.targetAt-Date.now())/86400000))} d`:'Sin acontecimientos';
   $('#countdown-limit').hidden=state.personal.length<COUNTDOWN_MAX||Boolean(editingId);$('#save-countdown').disabled=state.personal.length>=COUNTDOWN_MAX&&!editingId;
-  list.innerHTML=filtered.length?filtered.map(item=>{const p=parts(item.targetAt),meta=categoryMeta(item),detail=itemDetail(item);return`<article class="countdown-item ${p.due?'is-due':''}" style="--countdown-category:${meta.color}"><div class="countdown-main"><span>${meta.label}${item.annual?' · Anual':''}</span><h3>${html(item.name)}</h3><time>${dateLabel(item.targetAt)}</time>${detail?`<small class="countdown-detail">${html(detail)}</small>`:''}</div><div class="countdown-units">${p.due?'<strong>Es hoy</strong>':`<b>${p.days}<small>${p.days===1?'día':'días'}</small></b><b>${pad(p.hours)}<small>horas</small></b><b>${pad(p.minutes)}<small>min</small></b>`}</div>${item.general?'':`<div class="countdown-controls"><button data-edit="${item.id}">Editar</button><button data-delete="${item.id}">Eliminar</button></div>`}</article>`}).join(''):'<div class="empty-alarms"><span>◇</span><h3>No hay acontecimientos en esta categoría</h3><p>Crea uno nuevo o cambia el filtro.</p></div>';
+  list.innerHTML=filtered.length?filtered.map(item=>{const p=parts(item.targetAt),meta=categoryMeta(item),detail=itemDetail(item);return`<article class="countdown-item ${p.due?'is-due':''}" style="--countdown-category:${meta.color}"><div class="countdown-main"><span>${meta.label}${item.annual?say(' · Anual',' · Anual',' · Yearly'):''}</span><h3>${html(countdownEventName(item,language))}</h3><time>${dateLabel(item.targetAt)}</time>${detail?`<small class="countdown-detail">${html(detail)}</small>`:''}</div><div class="countdown-units">${p.due?'<strong>Es hoy</strong>':`<b>${p.days}<small>${p.days===1?say('día','dia','day'):say('días','dies','days')}</small></b><b>${pad(p.hours)}<small>horas</small></b><b>${pad(p.minutes)}<small>min</small></b>`}</div>${item.general?'':`<div class="countdown-controls"><button data-edit="${item.id}">Editar</button><button data-delete="${item.id}">Eliminar</button></div>`}</article>`}).join(''):'<div class="empty-alarms"><span>◇</span><h3>No hay acontecimientos en esta categoría</h3><p>Crea uno nuevo o cambia el filtro.</p></div>';
   if(!filtered.length&&query)list.innerHTML='<div class="empty-alarms"><span>⌕</span><h3>No hay coincidencias</h3><p>Prueba con otro nombre o cambia la categoría.</p></div>';
-  $('#general-event-grid').innerHTML=generalCatalog().map(item=>`<label class="general-event"><span><b>${html(item.name)}</b><small>${html(item.detail)} · ${dateLabel(item.targetAt)}</small></span><input type="checkbox" data-default="${html(item.id)}" ${isGeneralEventEnabled(state,item.id)?'checked':''}/><i aria-hidden="true"></i></label>`).join('');
+  $('#general-event-grid').innerHTML=generalCatalog().map(item=>`<label class="general-event"><span><b>${html(countdownEventName(item,language))}</b><small>${html(itemDetail(item))} · ${dateLabel(item.targetAt)}</small></span><input type="checkbox" data-default="${html(item.id)}" ${isGeneralEventEnabled(state,item.id)?'checked':''}/><i aria-hidden="true"></i></label>`).join('');
 }
 
 function syncFormVisibility(){const birthday=$('#event-category').value==='birthday',annual=$('#event-annual').checked,unknown=birthday&&annual&&$('#event-year-unknown').checked;$('#unknown-year-setting').hidden=!(birthday&&annual);$('#known-date-fields').hidden=unknown;$('#unknown-date-fields').hidden=!unknown;$('#event-date').required=!unknown;$('#event-day').required=unknown;$('#event-month').required=unknown}
