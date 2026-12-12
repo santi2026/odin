@@ -19,6 +19,7 @@
     "test:calculator": "node scripts/test-calculator.mjs",
     "test:zodiac": "node scripts/test-zodiac.mjs",
     "test:time-control": "node scripts/test-time-control.mjs",
+    "test:localization": "node scripts/test-localization.mjs",
     "check": "astro check",
     "preview": "astro preview",
     "test:theme": "node scripts/test-theme.mjs",
@@ -42,6 +43,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "parse5": "8.1.1",
     "postcss": "8.5.33"
   }
 }

@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { localizeSite } from './scripts/localize.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
@@ -9,6 +10,7 @@ for (const asset of ['profile-bootstrap.js','profile-store.js','account-data.js'
 await cp(join(root, 'preview-home', 'index.html'), join(dist, 'index.html'), { force: true });
 await cp(join(root, 'global-timer.js'), join(dist, 'global-timer.js'), { force: true });
 await cp(join(root, 'time-center.js'), join(dist, 'time-center.js'), { force: true });
+await cp(join(root, 'language.js'), join(dist, 'language.js'), { force: true });
 await cp(join(root, 'time-control.css'), join(dist, 'time-control.css'), { force: true });
 await cp(join(root, 'calendar-data.js'), join(dist, 'calendar-data.js'), { force: true });
 await cp(join(root, 'countdown-data.js'), join(dist, 'countdown-data.js'), { force: true });
@@ -31,3 +33,4 @@ for(const asset of ['global-timer.js','time-center.js','calendar-data.js','count
 console.log(`STATIC_BUILD=${dist}`);
 
 await import('./scripts/build-certificates-package.mjs');
+await localizeSite(root, dist);

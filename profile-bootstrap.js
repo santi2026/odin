@@ -6,7 +6,7 @@
   const PREFIX = 'odin-profile-v1:';
   const REFRESH = 'odin-sync-refresh-v1';
   const ownKey = key => typeof key === 'string' && (key.startsWith('odin-') || key.startsWith('odin:')) &&
-    key !== SELECTED && key !== PENDING && key !== REFRESH && !key.startsWith(PREFIX);
+    key !== SELECTED && key !== PENDING && key !== REFRESH && key !== 'odin-language-v1' && !key.startsWith(PREFIX);
   function account(value) {
     try {
       const user = JSON.parse(value);

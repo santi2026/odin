@@ -1,23 +1,34 @@
 import{EXAMPLE_DATA,MAX_FILE_BYTES,addAtPath,clone,createZip,displayValue,findTables,formatJson,getAtPath,jsonType,parseCsv,parseJson,parseXml,pathAtOffset,pathLabel,removeAtPath,searchDocument,setAtPath,tableFileName,tableModel,toCsv,toXml}from'./json-studio-core.js';
+import {language,say} from '../language.js';
 
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
 let documentData=clone(EXAMPLE_DATA),documentName='ejemplo-multiples-valores.json',history=[],selectedPath=null,selectedOriginal=null,tablePath=[],activeView='json',sortState={column:null,direction:1},editorTimer=null;
 const editor=$('#json-editor'),validation=$('#json-validation'),inspectorForm=$('#inspector-form');
 
 function setValidation(message,kind='success'){validation.textContent=message;validation.className=`json-validation ${kind}`}
+
+function jsonError(message) {
+  if (language === 'es') return 'JSON no válido: ' + message;
+  const heading = say('JSON no válido.', 'JSON no vàlid.', 'Invalid JSON.');
+  const location = /line (\d+) column (\d+)/i.exec(message);
+  if (!location) return heading + ' ' + say('Revisa la sintaxis.', 'Revisa la sintaxi.', 'Check the syntax.');
+  const [, line, column] = location;
+  return heading + ' ' + say('Línea', 'Línia', 'Line') + ' ' + line + ', ' +
+    say('columna', 'columna', 'column') + ' ' + column + '.';
+}
 function updateUndo(){const button=$('#undo');button.disabled=!history.length;$('#undo-count').textContent=history.length;button.title=history.length?`${history.length} cambios disponibles`:'No hay cambios para deshacer'}
 function resetHistory(){history=[];updateUndo()}
 function snapshot(){history.push(clone(documentData));if(history.length>10)history.shift();updateUndo()}
 function commit(next,{select=selectedPath}={}){snapshot();documentData=clone(next);selectedPath=select;syncAll()}
 function openDocument(value,name='sin-titulo.json'){documentData=clone(value);documentName=name;selectedPath=null;selectedOriginal=null;tablePath=findTables(documentData)[0]?.path??[];sortState={column:null,direction:1};resetHistory();syncAll()}
 function syncAll(){editor.value=formatJson(documentData);setValidation('JSON válido');$('#document-name').textContent=documentName;const extension=documentName.toLowerCase().split('.').pop();$('#document-view-title').textContent=extension==='csv'?'CSV convertido a tabla':extension==='xml'?'XML convertido a estructura editable':'Documento JSON';renderTable();renderTree();renderSearch();renderInspector()}
-function parseInput(text,name=''){const extension=name.toLowerCase().split('.').pop(),trimmed=text.trim();if(extension==='csv')return{value:parseCsv(text).value,format:'csv'};if(extension==='xml'||trimmed.startsWith('<')){const parsed=parseXml(text);return{...parsed,format:'xml'}}if(extension==='json'||trimmed.startsWith('{')||trimmed.startsWith('[')){const parsed=parseJson(text);if(!parsed.ok)throw new Error(parsed.error);return{value:parsed.value,format:'json'}}try{const parsed=parseJson(text);if(parsed.ok)return{value:parsed.value,format:'json'};return{value:parseCsv(text).value,format:'csv'}}catch(error){throw new Error(`No se pudo reconocer el formato: ${error.message}`)}}
+function parseInput(text,name=''){const extension=name.toLowerCase().split('.').pop(),trimmed=text.trim();if(extension==='csv')return{value:parseCsv(text).value,format:'csv'};if(extension==='xml'||trimmed.startsWith('<')){const parsed=parseXml(text);return{...parsed,format:'xml'}}if(extension==='json'||trimmed.startsWith('{')||trimmed.startsWith('[')){const parsed=parseJson(text);if(!parsed.ok)throw new Error(jsonError(parsed.error));return{value:parsed.value,format:'json'}}try{const parsed=parseJson(text);if(parsed.ok)return{value:parsed.value,format:'json'};return{value:parseCsv(text).value,format:'csv'}}catch(error){throw new Error(`No se pudo reconocer el formato: ${error.message}`)}}
 function acceptParsed(parsed,name){if(parsed.format==='xml'&&!parsed.odin&&!confirm(`Este XML externo se adaptará a JSON.\n\nLos atributos se guardarán en @attributes, el texto en #text y las etiquetas repetidas como arrays.\n\n¿Quieres continuar?`))return false;openDocument(parsed.value,name);if(parsed.format==='csv')switchView('table');return true}
 function switchView(view){document.querySelector(`[data-view="${view}"]`)?.click()}
 
 $$('[data-view]').forEach(button=>button.addEventListener('click',()=>{activeView=button.dataset.view;$$('[data-view]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));$$('[data-panel]').forEach(panel=>panel.hidden=panel.dataset.panel!==activeView);renderSearch()}));
-$('#format-json').addEventListener('click',()=>{const parsed=parseJson(editor.value);if(parsed.ok){editor.value=formatJson(parsed.value);setValidation('JSON válido y formateado')}else setValidation(`JSON no válido: ${parsed.error}`,'error')});
-editor.addEventListener('input',()=>{clearTimeout(editorTimer);const parsed=parseJson(editor.value);if(!parsed.ok){setValidation(`JSON no válido: ${parsed.error}`,'error');return}setValidation('JSON válido · actualizando vistas…');editorTimer=setTimeout(()=>{if(formatJson(parsed.value)===formatJson(documentData)){setValidation('JSON válido');return}commit(parsed.value,{select:null})},500)});
+$('#format-json').addEventListener('click',()=>{const parsed=parseJson(editor.value);if(parsed.ok){editor.value=formatJson(parsed.value);setValidation('JSON válido y formateado')}else setValidation(jsonError(parsed.error),'error')});
+editor.addEventListener('input',()=>{clearTimeout(editorTimer);const parsed=parseJson(editor.value);if(!parsed.ok){setValidation(jsonError(parsed.error),'error');return}setValidation('JSON válido · actualizando vistas…');editorTimer=setTimeout(()=>{if(formatJson(parsed.value)===formatJson(documentData)){setValidation('JSON válido');return}commit(parsed.value,{select:null})},500)});
 function selectFromEditor(){const parsed=parseJson(editor.value);if(parsed.ok)select(pathAtOffset(editor.value,editor.selectionStart))}
 editor.addEventListener('click',selectFromEditor);editor.addEventListener('keyup',event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(event.key))selectFromEditor()});
 

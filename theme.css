@@ -9,3 +9,17 @@ html[data-theme=light] .catalog-filters .filter-chip.active,html[data-theme=ligh
 html[data-theme=light] .catalog-filters .filter-chip.active b,html[data-theme=light] .catalog-filters .filter-chip:hover b{color:#55421d}
 html[data-theme=light] .favorite-toggle.is-favorite{color:#30240d;background:#f5d58d;border-color:#d4ae56}
 html[data-theme=light] .catalog-intro .intro-symbol{color:rgba(136,96,27,.09);pointer-events:none}
+
+.odin-language {
+  height: 40px;
+  padding: 0 .35rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  font: inherit;
+}
+
+@media (max-width: 580px) {
+  .odin-language { height: 34px; padding-inline: .2rem; }
+}
