@@ -66,9 +66,20 @@ export function nextOccurrence(item,now=new Date()){
 
 export function ageForOccurrence(item,occurrenceYear){const value=normalizeCountdownItem(item);return value.category==='birthday'&&value.yearKnown&&value.year?Math.max(0,occurrenceYear-value.year):null}
 export function anniversaryYears(item,occurrenceYear){const value=normalizeCountdownItem(item);return value.category==='anniversary'&&value.yearKnown&&value.year?Math.max(0,occurrenceYear-value.year):null}
-export function occurrenceLabel(item,occurrenceYear){
-  const age=ageForOccurrence(item,occurrenceYear);if(age!==null)return`${age} ${age===1?'año':'años'}`;
-  const years=anniversaryYears(item,occurrenceYear);if(years!==null)return`${years} ${years===1?'año':'años'}`;
-  if(item.category==='birthday'&&item.yearKnown===false)return'Edad no indicada';return item.annual?'Se repite cada año':'';
+export function occurrenceLabel(item,occurrenceYear,{language='es',birthdayPrefix=false}={}){
+  const age=ageForOccurrence(item,occurrenceYear),anniversary=anniversaryYears(item,occurrenceYear);
+  const years=age??anniversary;
+  if(years!==null){
+    const unit=language==='ca'?(years===1?'any':'anys'):language==='en'?(years===1?'year':'years'):(years===1?'año':'años');
+    if(age!==null&&birthdayPrefix){
+      if(language==='en')return `Turns ${age}`;
+      return `${language==='ca'?'Fa':'Cumple'} ${age} ${unit}`;
+    }
+    return `${years} ${unit}`;
+  }
+  if(item.category==='birthday'&&item.yearKnown===false){
+    return language==='ca'?'Edat no indicada':language==='en'?'Age not specified':'Edad no indicada';
+  }
+  return item.annual?(language==='ca'?'Es repeteix cada any':language==='en'?'Repeats every year':'Se repite cada año'):'';
 }
-export function personalEventsForDate(state,dateKey){const year=Number(dateKey.slice(0,4));return normalizeCountdownState(state).personal.filter(item=>item.enabled!==false).map(item=>{const occurrence=occurrenceForYear(item,year);return occurrence?.dateKey===dateKey?{...item,...occurrence,detail:occurrenceLabel(item,year)}:null}).filter(Boolean)}
+export function personalEventsForDate(state,dateKey,labelOptions){const year=Number(dateKey.slice(0,4));return normalizeCountdownState(state).personal.filter(item=>item.enabled!==false).map(item=>{const occurrence=occurrenceForYear(item,year);return occurrence?.dateKey===dateKey?{...item,...occurrence,detail:occurrenceLabel(item,year,labelOptions)}:null}).filter(Boolean)}

@@ -47,15 +47,16 @@
         <article class="date-detail" id="date-detail"><p class="eyebrow">FECHA SELECCIONADA</p><h2>Selecciona un día</h2><p>Pulsa cualquier fecha para consultar sus detalles o iniciar un periodo de vacaciones.</p></article>
         <article class="vacation-panel">
           <div class="panel-title"><div><p class="eyebrow">MIS PERIODOS</p><h2>Periodos</h2></div><span id="vacation-count">0</span></div>
-          <form class="vacation-form" id="vacation-form">
+          <form class="vacation-form" id="vacation-form" novalidate>
             <label>Tipo<select id="vacation-type"><option value="vacation">Vacaciones</option><option value="other">Otros</option></select></label>
             <label>Nombre<input id="vacation-name" type="text" maxlength="60" value="Vacaciones" /></label>
             <div class="vacation-date-fields">
-              <label>Inicio<input id="vacation-start" type="date" min="1900-01-01" max="2200-12-31" required /></label>
-              <label>Final<input id="vacation-end" type="date" min="1900-01-01" max="2200-12-31" required /></label>
+              <label>Fecha de inicio<input id="vacation-start" type="date" min="1900-01-01" max="2200-12-31" required /></label>
+              <label>Fecha final<input id="vacation-end" type="date" min="1900-01-01" max="2200-12-31" required /></label>
             </div>
             <p class="vacation-form-error" id="vacation-form-error" role="alert" hidden></p>
             <button type="submit">Añadir periodo</button>
+            <output id="vacation-status" role="status"></output>
             <p class="vacation-copy-note" id="vacation-copy-note" hidden>El periodo original se conservará. Al guardar crearás uno nuevo.</p>
             <small>Puedes indicar fechas de años diferentes.</small>
           </form>

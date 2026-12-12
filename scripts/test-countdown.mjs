@@ -8,10 +8,17 @@ assert.equal(nextOccurrence(birthday,new Date(2026,10,13,12)).occurrenceYear,202
 assert.equal(nextOccurrence(birthday,new Date(2026,10,15,12)).occurrenceYear,2027);
 assert.equal(ageForOccurrence(birthday,2026),47);
 assert.equal(personalEventsForDate({personal:[birthday]},'2026-11-14')[0].detail,'47 años');
+for(const [language,detail] of [['es','Cumple 47 años'],['ca','Fa 47 anys'],['en','Turns 47']]){
+  const event=personalEventsForDate({personal:[birthday]},'2026-11-14',{language,birthdayPrefix:true})[0];
+  assert.equal(event.detail,detail);
+  assert.equal(event.name,birthday.name);
+  assert.equal(event.dateKey,'2026-11-14');
+}
 
 const unknown={...birthday,id:'b2',year:null,yearKnown:false,month:4,day:23};
 assert.equal(ageForOccurrence(unknown,2027),null);
 assert.equal(personalEventsForDate({personal:[unknown]},'2027-04-23')[0].detail,'Edad no indicada');
+assert.equal(personalEventsForDate({personal:[unknown]},'2027-04-23',{language:'ca',birthdayPrefix:true})[0].detail,'Edat no indicada');
 
 const leap={...birthday,id:'b3',month:2,day:29};
 assert.equal(occurrenceForYear(leap,2027).dateKey,'2027-02-28');
