@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import { applyAllocationToAllExpenses, buildGroupPackage, calculateGroup, formatMoney, moneyToCents, parseGroupPackage, settlementRoutesForUnit, settleBalances, summarizeExpense, transferKey, validateExpensePayment } from './shared-expenses-core.js?v=4';
 
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];

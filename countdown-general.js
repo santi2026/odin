@@ -1,3 +1,4 @@
+import {localStorage} from './profile-store.js?v=2';
 import {LOCAL_HOLIDAY_SEED_VERSION,officialEventsForYear,officialLocalPeriods} from './calendar-data.js?v=2';
 
 const CALENDAR_KEY='odin-calendar-v1';

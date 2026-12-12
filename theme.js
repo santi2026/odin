@@ -1,4 +1,5 @@
 (() => {
+  const localStorage = window.odinProfile?.storage ?? globalThis.localStorage;
   const KEY = 'odin-appearance-v1';
   const modes = ['auto', 'dark', 'light'];
   const labels = {auto:'Automático', dark:'Noche', light:'Día'};
@@ -18,6 +19,7 @@
   }
   function attach(doc, page=({'/herramientas/alarmas/':'preview-alarms','/herramientas/concentracion/':'preview-focus','/herramientas/cronometro-temporizador/':'preview-timer','/herramientas/mi-ip/':'preview-ip','/herramientas/reloj-negro/':'preview','/herramientas/relojes-del-mundo/':'preview-world'})[location.pathname]||location.pathname.split('/').filter(Boolean)[0]||'preview-home') {
     documents.add(doc);
+    if(doc!==document)window.odinProfileNavigation?.register(doc.defaultView);
     if(doc!==document)doc.defaultView?.addEventListener('pagehide',()=>documents.delete(doc),{once:true});
     if(!doc.querySelector('[data-odin-theme-style]')) {
       for(const href of [`/theme-light/${page}.css?v=6`,'/theme.css?v=6']){const link=doc.createElement('link');link.rel='stylesheet';link.href=href;link.dataset.odinThemeStyle='';doc.head.append(link);}

@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 const defaults = { speed: 1, size: 42, color: '#ffffff', alwaysVisible: false, design: 'black', analogStyle:'classic', digitalStyle:'simple', showDate: true, modernSize:'large', modernColor:'#ffffff', background:'solid', backgroundColor:'#000000' };
 const storageKey = 'odin:u01:sony-clock:v1';
 let settings = { ...defaults };

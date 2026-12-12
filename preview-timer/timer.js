@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 const STORAGE_KEY = 'odin-timer-v1';
 const defaults = { stopwatch:{ running:false, accumulated:0, startedAt:0, laps:[] }, timer:{ duration:1500000, remaining:1500000, running:false, endAt:0, completedAway:false }, settings:{ soundEnabled:true, soundChoice:'bell' } };
 let state = loadState();
@@ -20,7 +21,7 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) return structuredClone(defaults);
-    const next = { stopwatch:{...defaults.stopwatch,...saved.stopwatch}, timer:{...defaults.timer,...saved.timer}, settings:{...defaults.settings,...saved.settings} };
+    const next = { ...saved, stopwatch:{...defaults.stopwatch,...saved.stopwatch}, timer:{...defaults.timer,...saved.timer}, settings:{...defaults.settings,...saved.settings} };
     return next;
   } catch { return structuredClone(defaults); }
 }
@@ -54,10 +55,11 @@ lapButton.addEventListener('click',()=>{ state.stopwatch.laps.push(stopwatchElap
 stopwatchReset.addEventListener('click',()=>{ state.stopwatch={...defaults.stopwatch,laps:[]}; saveState(); renderLaps(); render(); });
 clearLaps.addEventListener('click',()=>{ state.stopwatch.laps=[]; saveState(); renderLaps(); });
 timerToggle.addEventListener('click',()=>{ if(state.timer.running){ state.timer.remaining=timerRemaining(); state.timer.running=false; } else if(state.timer.remaining>0){ state.timer.endAt=Date.now()+state.timer.remaining; state.timer.running=true; state.timer.completedAway=false; } saveState(); render(); });
-timerReset.addEventListener('click',()=>{ state.timer.running=false; state.timer.remaining=state.timer.duration; state.timer.endAt=0; state.timer.completedAway=false; saveState(); render(); });
-function applyInputs(){ if(state.timer.running)return; const seconds=Math.min(359999,Math.max(1,(+hoursInput.value||0)*3600+(+minutesInput.value||0)*60+(+secondsInput.value||0))); state.timer.duration=seconds*1000; state.timer.remaining=state.timer.duration; state.timer.completedAway=false; saveState(); renderInputs(); render(); }
+timerReset.addEventListener('click',()=>{ state.timer.running=false; state.timer.duration=state.preferredDuration??state.timer.duration; state.timer.remaining=state.timer.duration; state.timer.endAt=0; state.timer.completedAway=false; saveState(); renderInputs(); render(); });
+function applyInputs(){ if(state.timer.running)return; const seconds=Math.min(359999,Math.max(1,(+hoursInput.value||0)*3600+(+minutesInput.value||0)*60+(+secondsInput.value||0))); setDuration(seconds*1000); }
+function setDuration(duration){ state.preferredDuration=duration; state.timer.duration=duration; state.timer.remaining=duration; state.timer.completedAway=false; saveState(); renderInputs(); render(); }
 [hoursInput,minutesInput,secondsInput].forEach(input=>input.addEventListener('change',applyInputs));
-document.querySelectorAll('[data-minutes]').forEach(button=>button.addEventListener('click',()=>{ if(state.timer.running)return; state.timer.duration=+button.dataset.minutes*60000; state.timer.remaining=state.timer.duration; state.timer.completedAway=false; saveState(); renderInputs(); render(); }));
+document.querySelectorAll('[data-minutes]').forEach(button=>button.addEventListener('click',()=>{ if(!state.timer.running)setDuration(+button.dataset.minutes*60000); }));
 $('#dismiss-recovery').addEventListener('click',()=>{ recoveryNote.hidden=true; state.timer.completedAway=false; saveState(); });
 soundEnabled.checked = state.settings.soundEnabled;
 soundEnabled.addEventListener('change',()=>{ state.settings.soundEnabled=soundEnabled.checked; saveState(); });

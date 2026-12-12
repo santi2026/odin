@@ -1,5 +1,6 @@
+import {localStorage} from '../profile-store.js?v=2';
 import {LOCAL_HOLIDAY_SEED_VERSION,officialLocalPeriods} from '../calendar-data.js?v=2';
-import {COUNTDOWN_MAX,normalizeCountdownItem,readCountdownState,writeCountdownState} from '../countdown-data.js?v=2';
+import {COUNTDOWN_MAX,normalizeCountdownItem,readCountdownState,writeCountdownState} from '../countdown-data.js?v=2&profiles=2';
 import {addAmount,addDays,analyzeRange,dateKey,dayInfo,parseDate} from './date-core.js?v=2';
 
 const CALENDAR_KEY='odin-calendar-v1',PREFERENCES_KEY='odin-date-calculator-v1';

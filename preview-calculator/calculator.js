@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import{evaluateExpression,formatNumber,normalizeState,saveHistory}from'./calculator-core.js';
 
 const STORAGE_KEY='odin-calculator-v1',CHANNEL_NAME='odin-calculator-sync-v1',FLOATING_SIZE_KEY='odin-calculator-floating-size';
@@ -5,7 +6,7 @@ const floatingSizes={normal:{width:380,height:650},compact:{width:330,height:540
 const readFloatingSize=()=>Object.hasOwn(floatingSizes,localStorage.getItem(FLOATING_SIZE_KEY))?localStorage.getItem(FLOATING_SIZE_KEY):'normal';
 const readState=()=>{try{return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'))}catch{return normalizeState()}};
 let state=readState(),undoStack=[],redoStack=[],views=[];
-const channel='BroadcastChannel'in window?new BroadcastChannel(CHANNEL_NAME):null;
+const channel='BroadcastChannel'in window?new BroadcastChannel(window.odinProfile?.channel(CHANNEL_NAME)??CHANNEL_NAME):null;
 const timestamp=value=>new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 const escapeHtml=value=>String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 
@@ -72,7 +73,7 @@ async function openFloating(){
     for(const href of ['/src/styles/global.css?v=title-standard-1','/preview-calculator/calculator.css?v=7']){const link=pip.document.createElement('link');link.rel='stylesheet';link.href=href;pip.document.head.append(link)}
     pip.document.body.className='tool-page calculator-body floating-shell';window.odinTheme?.attach(pip.document,'preview-calculator');const main=pip.document.createElement('main');main.className='calculator-page';const layout=pip.document.createElement('div');layout.className='calculator-layout';const panel=document.querySelector('.calculator-panel').cloneNode(true);layout.append(panel);main.append(layout);pip.document.body.append(main);const view=bindView(panel);applyFloatingSize(pip,size);pip.addEventListener('pagehide',()=>{views=views.filter(item=>item!==view);render()});help.hidden=true;return;
   }
-  window.open('/preview-calculator/?floating=1','odin-calculator',`popup,width=${dimensions.width},height=${dimensions.height},resizable=yes`);help.textContent='Este navegador no admite la ventana siempre visible. Se ha abierto una ventana compacta sincronizada.';help.hidden=false;
+  const popup=window.open('/preview-calculator/?floating=1','odin-calculator',`popup,width=${dimensions.width},height=${dimensions.height},resizable=yes`);window.odinProfileNavigation?.register(popup);help.textContent='Este navegador no admite la ventana siempre visible. Se ha abierto una ventana compacta sincronizada.';help.hidden=false;
 }
 
 const isFloating=new URLSearchParams(location.search).has('floating');if(isFloating)document.body.classList.add('floating-shell');
@@ -85,3 +86,5 @@ document.querySelector('#open-floating')?.addEventListener('click',()=>openFloat
 document.querySelector('#calculator-layout')?.classList.toggle('history-hidden',!state.historyVisible);const toggle=document.querySelector('#toggle-history');if(toggle){toggle.textContent=state.historyVisible?'Ocultar historial':'Mostrar historial';toggle.setAttribute('aria-pressed',String(state.historyVisible))}
 channel?.addEventListener('message',event=>{const incoming=normalizeState(event.data);if(incoming.updatedAt>state.updatedAt){state=incoming;render()}});window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY&&event.newValue){const incoming=normalizeState(JSON.parse(event.newValue));if(incoming.updatedAt>state.updatedAt){state=incoming;render()}}});
 render();
+
+window.addEventListener('odin:profile-changing',()=>channel?.close());

@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 const KEY='odin-focus-v1';
 const defaults={settings:{focusMinutes:25,shortMinutes:5,longMinutes:15,sessions:4,autoStart:false,soundEnabled:true,soundChoice:'bell'},session:{phase:'focus',sessionIndex:1,running:false,duration:1500000,remaining:1500000,endAt:0},history:[]};
 const $=selector=>document.querySelector(selector); let state=load(), snapshot='';

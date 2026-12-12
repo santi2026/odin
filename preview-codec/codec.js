@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import { CODEC_MODES, decryptText, encodingHint, encryptText, transformValue } from './codec-core.js';
 
 const $ = selector => document.querySelector(selector);

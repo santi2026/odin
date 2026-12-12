@@ -1,5 +1,6 @@
-import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2';
-import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1';
+import {localStorage} from '../profile-store.js?v=2';
+import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2&profiles=2';
+import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1&profiles=2';
 
 const catalogResponse = await fetch('/catalog-data.json?v=1', { cache: 'no-store' });
 if (!catalogResponse.ok) throw new Error('No se pudo cargar el catálogo de ODÍN.');

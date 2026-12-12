@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:accounts": "node --test scripts/test-account-service.mjs",
+    "test:profiles": "node --test scripts/test-profiles.mjs",
+    "test:sync": "node --test scripts/test-account-sync.mjs",
+    "accounts:server": "node services/odin-sync/api.mjs",
     "dev": "astro dev",
     "build": "node scripts/build-theme.mjs && astro check && astro build",
     "build:static": "node scripts/build-theme.mjs && node scripts/validate-catalog.mjs && node build-static.mjs",

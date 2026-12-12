@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import { generatePassword, generatePassphrase, generatePin, strengthFromEntropy } from './password-core.js?v=4';
 
 const STORAGE_KEY = 'odin-password-settings-v2';

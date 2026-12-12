@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import { cleanText, countText, extractContacts, formatDuration, processList, replaceText, transformCase } from './text-workshop-core.js';
 
 const $ = selector => document.querySelector(selector);

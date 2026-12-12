@@ -1,3 +1,4 @@
+import {localStorage} from './profile-store.js?v=2';
 import {MASTER_KEY,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice,masterTitle} from './master-alert-core.js?v=2';
 
 const owner=crypto.randomUUID(),FLOAT_KEY='odin-alert-float-presence-v1',LOCK_KEY='odin-alert-lock-v1';
@@ -8,7 +9,7 @@ const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch
 const duration=ms=>{const total=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;};
 
 export function withMasterLock(callback,{ifAvailable=false}={}){
-  if(navigator.locks)return navigator.locks.request('odin-master-alert',{ifAvailable},lock=>lock?callback():undefined);
+  if(navigator.locks)return navigator.locks.request(window.odinProfile?.channel('odin-master-alert')??'odin-master-alert',{ifAvailable},lock=>lock?callback():undefined);
   // Fallback for older browsers: short-lived ownership, released synchronously.
   const lock=read(LOCK_KEY),now=Date.now();
   if(lock?.until>now&&lock.owner!==owner){return ifAvailable?Promise.resolve():new Promise(resolve=>setTimeout(()=>resolve(withMasterLock(callback)),60));}
@@ -139,6 +140,7 @@ export async function runMasterCycle(detect=()=>{}){
   }finally{cycleBusy=false;}
 }
 window.addEventListener('storage',event=>{if([MASTER_KEY,FLOAT_KEY].includes(event.key))renderMasterViews();});
+window.addEventListener('odin:profile-changing',stopMasterSound);
 document.addEventListener('fullscreenchange',()=>{if(pageView)(document.fullscreenElement||document.body).append(pageView.panel);});
 window.addEventListener('pagehide',()=>{stopMasterSound();if(read(FLOAT_KEY)?.owner===owner)localStorage.removeItem(FLOAT_KEY);});
 document.addEventListener('pointerdown',unlockAudio,{capture:true,once:true});document.addEventListener('keydown',unlockAudio,{capture:true,once:true});

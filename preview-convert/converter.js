@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import {categories,categoryById,convertValue,formatNumber,parseLocalizedNumber,unitById} from './converter-core.js?v=1';
 
 const STORAGE_KEY='odin-converter-v1',MAX_FAVORITES=8,MAX_RECENTS=6;

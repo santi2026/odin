@@ -1,4 +1,4 @@
-import {COUNTDOWN_CATEGORY_IDS,normalizeCountdownItem,normalizeCountdownState} from '../countdown-data.js?v=2';
+import {COUNTDOWN_CATEGORY_IDS,normalizeCountdownItem,normalizeCountdownState} from '../countdown-data.js?v=2&profiles=2';
 import {LOCAL_HOLIDAY_SEED_VERSION} from '../calendar-data.js?v=2';
 
 export const BACKUP_FORMAT = 'odin-copia-v2';

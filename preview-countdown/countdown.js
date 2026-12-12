@@ -1,5 +1,5 @@
-import {COUNTDOWN_CATEGORIES,COUNTDOWN_MAX,categoryInfo,nextOccurrence,normalizeCountdownItem,occurrenceLabel,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2';
-import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1';
+import {COUNTDOWN_CATEGORIES,COUNTDOWN_MAX,categoryInfo,nextOccurrence,normalizeCountdownItem,occurrenceLabel,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2&profiles=2';
+import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1&profiles=2';
 
 const $=selector=>document.querySelector(selector);
 let state=readCountdownState(),editingId=null,activeFilter='all';

@@ -2,6 +2,10 @@
 
 Colección de utilidades web cotidianas, rápidas y centradas en la privacidad. Funciona como sitio estático: los datos y preferencias se conservan en el navegador y no requieren una cuenta.
 
+Implementado para pruebas locales: acceso opcional con Izar, datos separados por usuario,
+sincronización con la Raspberry y resolución de conflictos por apartado. El despliegue sigue pendiente.
+Estado y configuración: [Cuentas de Izar](docs/CUENTAS-IZAR.md).
+
 - Producción: <https://odin.santiagosanz.info/>
 - Publicación: GitHub → Cloudflare Pages
 - Catálogo: 24 herramientas disponibles, numeradas de U01 a U24

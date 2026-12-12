@@ -1,7 +1,8 @@
-import {registerMasterFloat,stopMasterAlert} from '/master-alert.js?v=4';
+import {localStorage} from './profile-store.js?v=2';
+import {registerMasterFloat,stopMasterAlert} from '/master-alert.js?v=4&profiles=2';
 import {MASTER_KEY,activeMaster,masterTiming,masterTitle} from '/master-alert-core.js?v=2';
-import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2';
-import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1';
+import {nextOccurrence,readCountdownState} from '/countdown-data.js?v=2&profiles=2';
+import {isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=1&profiles=2';
 import {chineseSign,isoDate,westernSign} from '/preview-zodiac/zodiac-core.js';
 
 const TIME_CENTER_KEYS={timer:'odin-timer-v1',alarms:'odin-alarms-v1',focus:'odin-focus-v1',countdowns:'odin-countdowns-v1'};
@@ -106,7 +107,7 @@ async function tcOpenFloat({forAlert=false}={}){
   if(tcPopupWindow&&!tcPopupWindow.closed){tcPopupWindow.focus();return;}
   const prefs=tcFloatPreferences(),dimensions=forAlert?{width:470,height:680}:TC_FLOAT_SIZES[prefs.size]||TC_FLOAT_SIZES.normal;
   if('documentPictureInPicture' in window){const pip=await window.documentPictureInPicture.requestWindow(dimensions);pip.document.title='Centro de tiempo · ODÍN';const link=pip.document.createElement('link');link.rel='stylesheet';link.href='/time-control.css?v=7';pip.document.head.append(link);pip.document.body.className='tc-floating-body';window.odinTheme?.attach(pip.document,'preview-time-control');const root=pip.document.createElement('main');pip.document.body.append(root);tcMountFloat(pip.document,root,pip,{ephemeral:forAlert});return;}
-  const popup=window.open('/preview-time-control/'+(forAlert?'?alert=1':''),'odin-time-control',`popup,width=${dimensions.width},height=${dimensions.height},resizable=yes`);if(!popup)throw new Error('El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes para ODÍN.');tcPopupWindow=popup;
+  const popup=window.open('/preview-time-control/'+(forAlert?'?alert=1':''),'odin-time-control',`popup,width=${dimensions.width},height=${dimensions.height},resizable=yes`);if(!popup)throw new Error('El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes para ODÍN.');tcPopupWindow=popup;window.odinProfileNavigation?.register(popup);
 }
 function tcInstall(){
   const header=document.querySelector('.site-header');if(!header||header.querySelector('.time-center-trigger'))return;

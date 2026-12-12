@@ -1,3 +1,4 @@
+import {localStorage} from './profile-store.js?v=2';
 export const COUNTDOWN_KEY='odin-countdowns-v1';
 export const COUNTDOWN_SCHEMA_VERSION=2;
 export const COUNTDOWN_MAX=200;
@@ -39,7 +40,8 @@ export function normalizeCountdownState(source={}){
 }
 
 export function readCountdownState(storage=localStorage){
-  try{return normalizeCountdownState(JSON.parse(storage.getItem(COUNTDOWN_KEY)||'{}'))}catch{return normalizeCountdownState()}
+  const defaults=()=>normalizeCountdownState(typeof window!=='undefined'&&window.odinProfile?.user?{settings:{soundEnabled:false}}:{});
+  try{const saved=storage.getItem(COUNTDOWN_KEY);return saved?normalizeCountdownState(JSON.parse(saved)):defaults()}catch{return defaults()}
 }
 export function writeCountdownState(state,storage=localStorage){const normalized=normalizeCountdownState(state);storage.setItem(COUNTDOWN_KEY,JSON.stringify(normalized));return normalized}
 

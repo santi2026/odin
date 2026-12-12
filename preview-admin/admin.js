@@ -1,7 +1,11 @@
-import { BACKUP_FORMAT, LEGACY_BACKUP_FORMAT, PERIOD_FORMAT, SECTIONS, applySections, buildBackup, countdownsToCsv, parseImport, periodTemplate, periodsToCsv, readSection, resetSections, sectionCount, validateImportedSections } from './admin-core.js?v=appearance-1';
+import {localStorage} from '../profile-store.js?v=2';
+import { BACKUP_FORMAT, LEGACY_BACKUP_FORMAT, PERIOD_FORMAT, SECTIONS, applySections, buildBackup, countdownsToCsv, parseImport, periodTemplate, periodsToCsv, readSection, resetSections, sectionCount, validateImportedSections } from './admin-core.js?v=appearance-1&profiles=2';
 
 const $=selector=>document.querySelector(selector), $$=selector=>[...document.querySelectorAll(selector)];
 const dateStamp=()=>new Date().toLocaleDateString('sv-SE');
+const activeProfile=window.odinProfile.user;
+$('#admin-profile-context').textContent=activeProfile?'Gestionando los datos de '+activeProfile.username.toUpperCase()+' en este navegador.':'Gestionando los datos del modo local en este navegador.';
+if(activeProfile){$('.admin-local strong').textContent=activeProfile.username.toUpperCase();$('.admin-local span').textContent='perfil de esta cuenta';}
 let pendingImport=null;
 
 function download(name,content,type='application/json'){
@@ -17,7 +21,7 @@ function renderSectionLists(){
   const stored=SECTIONS.map(section=>({section,value:sectionValue(section.id)})),withData=stored.filter(item=>sectionCount(item.section.id,item.value)>0).length,total=stored.reduce((sum,item)=>sum+sectionCount(item.section.id,item.value),0);$('#backup-summary').innerHTML=`<div><b>${SECTIONS.length}</b><span>secciones compatibles</span></div><div><b>${withData}</b><span>con información guardada</span></div><div><b>${total}</b><span>elementos o configuraciones</span></div>`;
 }
 function selected(prefix){return $$(`[data-${prefix}-section]:checked`).map(input=>input.dataset[`${prefix}Section`]);}
-function fullBackupDownload(prefix='odin-copia-completa'){downloadJson(`${prefix}-${dateStamp()}.json`,buildBackup(localStorage));}
+function fullBackupDownload(prefix='odin-copia-completa'){downloadJson(`${prefix}-${activeProfile?activeProfile.username.toLowerCase():'local'}-${dateStamp()}.json`,buildBackup(localStorage));}
 
 $$('[data-admin-tab]').forEach(button=>button.addEventListener('click',()=>{$$('[data-admin-tab]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));$$('[data-admin-panel]').forEach(panel=>panel.hidden=panel.dataset.adminPanel!==button.dataset.adminTab);renderSectionLists();}));
 $('#download-full').addEventListener('click',()=>fullBackupDownload());

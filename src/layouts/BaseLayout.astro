@@ -21,7 +21,10 @@ const themePage = ({'/herramientas/alarmas/':'preview-alarms','/herramientas/con
     <link rel="stylesheet" href={`/theme-light/${themePage}.css?v=6`} data-odin-theme-style />
     <link rel="stylesheet" href="/theme.css?v=6" data-odin-theme-style />
     <link rel="stylesheet" href="/master-alert.css?v=1" data-master-alert-style />
-    <script is:inline src="/theme.js?v=5"></script></head>
+    <script is:inline src="/profile-bootstrap.js?v=2"></script>
+    <link rel="stylesheet" href="/account.css?v=2" />
+    <script is:inline type="module" src="/account-ui.js?v=1&profiles=2"></script>
+    <script is:inline src="/theme.js?v=5&profiles=2"></script></head>
   <body class:list={{ 'tool-page': toolPage }}>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
@@ -38,6 +41,6 @@ const themePage = ({'/herramientas/alarmas/':'preview-alarms','/herramientas/con
       <span>ODÍN · herramientas claras para cada día</span>
       <span>Privacidad primero · sin publicidad</span>
     </footer>
-    <script>import '../../global-timer.js';</script>
+    <script>import '../../global-timer.js?profiles=2';</script>
   </body>
 </html>

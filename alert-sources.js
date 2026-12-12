@@ -1,6 +1,7 @@
-import {nextOccurrence,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2';
-import {dueGeneralEvents,isGeneralEventEnabled} from '/countdown-general.js?v=1';
-import {runMasterCycle,submitMasterAlert,withMasterLock,previewMasterSound} from './master-alert.js?v=4';
+import {liveStorage as localStorage} from './profile-store.js?v=2';
+import {nextOccurrence,readCountdownState,writeCountdownState} from '/countdown-data.js?v=2&profiles=2';
+import {dueGeneralEvents,isGeneralEventEnabled} from '/countdown-general.js?v=1&profiles=2';
+import {runMasterCycle,submitMasterAlert,withMasterLock,previewMasterSound} from './master-alert.js?v=4&profiles=2';
 
 const TIMER_KEY='odin-timer-v1',ALARMS_KEY='odin-alarms-v1',FOCUS_KEY='odin-focus-v1';
 const read=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
@@ -41,7 +42,7 @@ function advanceFocus(state,{notify=true,completed=true}={}){
 }
 function checkGlobalFocus(){const state=read(FOCUS_KEY),session=state?.session;return session?.running&&session.endAt&&session.endAt<=Date.now()?advanceFocus(state):[];}
 function checkGlobalCountdowns(){
-  const state=readCountdownState(),now=Date.now(),recent=new Date(now-300000);
+  const state=readCountdownState(localStorage),now=Date.now(),recent=new Date(now-300000);
   const personal=state.personal.filter(item=>item.enabled!==false).map(item=>({item,occurrence:nextOccurrence(item,recent)})).filter(({occurrence})=>occurrence&&occurrence.targetAt<=now).map(({item,occurrence})=>({id:item.id,name:item.name,targetAt:occurrence.targetAt,item}));
   const general=new Map([...dueGeneralEvents(recent),...dueGeneralEvents(new Date(now))].filter(item=>item.targetAt<=now&&isGeneralEventEnabled(state,item.id)).map(item=>[`general:${item.id}:${item.targetAt}`,{...item,id:`general:${item.id}`}]))
   const events=[];let changed=false;
@@ -52,7 +53,7 @@ function checkGlobalCountdowns(){
     changed=true;
     if(state.settings?.soundEnabled!==false)events.push({id:`countdown:${event.id}:${event.targetAt}`,dueAt:event.targetAt,source:'Cuenta atrás',title:event.name,href:'/preview-countdown/',sound:state.settings?.soundChoice||'bell'});
   }
-  if(changed){writeCountdownState(state);window.dispatchEvent(new Event('odin:countdowns-updated'));}
+  if(changed){writeCountdownState(state,localStorage);window.dispatchEvent(new Event('odin:countdowns-updated'));}
   return events;
 }
 function detectDueAlerts(){

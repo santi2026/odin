@@ -3,5 +3,8 @@ dist/
 .astro/
 .DS_Store
 .gh-config/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 
 experiments/certificates/probe-results.json

@@ -1,5 +1,5 @@
 import {isoDate,profileForDate} from './zodiac-core.js';
-import {readCountdownState} from '../countdown-data.js?v=2';
+import {readCountdownState} from '../countdown-data.js?v=2&profiles=2';
 
 const $=selector=>document.querySelector(selector),dateFormatter=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric'}),shortFormatter=new Intl.DateTimeFormat('es-ES',{day:'2-digit',month:'short'});
 const select=$('#birthday-select'),dateInput=$('#birth-date'),hemisphere=$('#hemisphere'),warning=$('#date-warning');

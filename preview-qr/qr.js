@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 import { buildQrContent } from './qr-content.js';
 
 const TYPES = [

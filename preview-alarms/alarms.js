@@ -1,3 +1,4 @@
+import {localStorage} from '../profile-store.js?v=2';
 const STORAGE_KEY='odin-alarms-v1';
 const MAX_ALARMS=10;
 const dayNames=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
