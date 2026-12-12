@@ -7,7 +7,7 @@
   <title>Administración de ODÍN</title>
   <link rel="icon" href="/logo.ico" type="image/x-icon" />
   <link rel="stylesheet" href="/src/styles/global.css?v=title-standard-1" />
-<link rel="stylesheet" href="/theme-light/preview-admin.css?v=6" data-odin-theme-style /><link rel="stylesheet" href="/theme.css?v=6" data-odin-theme-style /><link rel="stylesheet" href="/master-alert.css?v=3" data-master-alert-style /><script src="/profile-bootstrap.js?v=2"></script><link rel="stylesheet" href="/account.css?v=2" /><script type="module" src="/account-ui.js?v=1&profiles=2"></script><script src="/theme.js?v=5&profiles=2"></script></head>
+<link rel="stylesheet" href="/theme-light/preview-admin.css?v=6" data-odin-theme-style /><link rel="stylesheet" href="/theme.css?v=6" data-odin-theme-style /><link rel="stylesheet" href="/master-alert.css?v=3" data-master-alert-style /><script src="/profile-bootstrap.js?v=2"></script><link rel="stylesheet" href="/account.css?v=3" /><script type="module" src="/account-ui.js?v=2&profiles=2"></script><script src="/theme.js?v=5&profiles=2"></script></head>
 <body class="tool-page admin-body">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header"><a class="brand" href="/preview-home/" aria-label="ODÍN, volver a la portada"><span class="brand-mark">◆</span><span>ODÍN</span></a><nav aria-label="Navegación de la herramienta"><a class="back-to-catalog" href="/preview-home/#herramientas">← Catálogo</a></nav></header>
@@ -15,7 +15,10 @@
     <header class="admin-heading"><div><p class="eyebrow">ADMINISTRACIÓN DE ODÍN</p><h1>Copias y configuración</h1><p>Protege tus datos, trasládalos a otro navegador o recupera únicamente las secciones que necesites.</p></div><div class="admin-local"><strong>LOCAL</strong><span>tú controlas los archivos</span><small>Guardado en este navegador</small></div></header>
 
     <p id="admin-profile-context" class="admin-inline-status"></p>
-    <nav class="admin-tabs" role="tablist" aria-label="Administración"><button type="button" aria-selected="true" data-admin-tab="backup">Copia completa</button><button type="button" aria-selected="false" data-admin-tab="export">Exportar por secciones</button><button type="button" aria-selected="false" data-admin-tab="import">Importar</button><button type="button" aria-selected="false" data-admin-tab="reset">Restablecer</button></nav>
+    <div class="admin-view-controls">
+      <nav class="admin-tabs" role="tablist" aria-label="Copias locales"><button type="button" aria-selected="true" data-admin-tab="backup">Copia completa</button><button type="button" aria-selected="false" data-admin-tab="export">Exportar por secciones</button><button type="button" aria-selected="false" data-admin-tab="import">Importar</button><button type="button" aria-selected="false" data-admin-tab="reset">Restablecer</button></nav>
+      <a class="admin-sync-link" id="sincronizacion" href="#sincronizacion" aria-controls="admin-sync-panel">Sincronización</a>
+    </div>
 
     <section class="admin-panel" data-admin-panel="backup">
       <article class="admin-hero-card"><span class="map-kicker">COPIA GENERAL</span><h2>Todo ODÍN en un solo archivo</h2><p>Incluye los datos y las preferencias guardadas en este navegador. Los festivos fijos forman parte de ODÍN y no se duplican en la copia. No incluye contraseñas generadas, documentos, direcciones IP ni contenido de códigos QR.</p><div class="admin-summary" id="backup-summary"></div><button class="admin-primary" id="download-full" type="button">Descargar copia completa</button><small>Formato JSON legible · compatible con otros navegadores</small></article>
@@ -46,10 +49,11 @@
       <div class="admin-danger-box"><label class="admin-safety"><input id="prereset-backup" type="checkbox" checked /><span><b>Descargar una copia preventiva</b><small>Recomendado antes de eliminar información.</small></span></label><label><span>Escribe RESTABLECER para confirmar</span><input id="reset-confirmation" type="text" autocomplete="off" /></label><button id="reset-selected" type="button" disabled>Restablecer secciones marcadas</button></div><p class="admin-inline-status" id="reset-status">Ninguna sección se borrará sin confirmación.</p>
     </section>
 
-    <section class="admin-note"><span>!</span><div><b>Los archivos permanecen bajo tu control</b><p>ODÍN no sube las copias a ningún servidor. La importación solo acepta estructuras conocidas y nunca ejecuta código incluido en los archivos.</p></div></section>
+    <section class="admin-note"><span>!</span><div><b>Los archivos permanecen bajo tu control</b><p>Tu navegador genera y lee los archivos de copia de seguridad. La importación solo acepta estructuras conocidas y trata el contenido como datos. Si inicias sesión con una cuenta de Izar, ODÍN guarda los datos y las preferencias compatibles de tu cuenta en su servidor para sincronizarlos entre dispositivos.</p></div></section>
+    <section class="admin-panel odin-account-panel" id="admin-sync-panel" data-account-panel aria-label="Cuenta y sincronización de Izar" hidden></section>
   </main>
   <footer class="site-footer"><span>ODÍN · Administración</span><span>JSON y CSV local · sin seguimiento</span></footer>
-  <script type="module" src="/preview-admin/admin.js?v=appearance-1&profiles=2"></script>
+  <script type="module" src="/preview-admin/admin.js?v=appearance-1&profiles=3"></script>
 <script type="module" src="/global-timer.js?v=master-reminder-4&profiles=2"></script>
 <script type="module" src="/time-center.js?v=master-reminder-4&profiles=2"></script>
 </body>

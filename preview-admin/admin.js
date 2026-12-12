@@ -23,7 +23,27 @@ function renderSectionLists(){
 function selected(prefix){return $$(`[data-${prefix}-section]:checked`).map(input=>input.dataset[`${prefix}Section`]);}
 function fullBackupDownload(prefix='odin-copia-completa'){downloadJson(`${prefix}-${activeProfile?activeProfile.username.toLowerCase():'local'}-${dateStamp()}.json`,buildBackup(localStorage));}
 
-$$('[data-admin-tab]').forEach(button=>button.addEventListener('click',()=>{$$('[data-admin-tab]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));$$('[data-admin-panel]').forEach(panel=>panel.hidden=panel.dataset.adminPanel!==button.dataset.adminTab);renderSectionLists();}));
+const adminTabs = $$('[data-admin-tab]');
+const localPanels = $$('[data-admin-panel]');
+const syncLink = $('#sincronizacion');
+let localTab = 'backup';
+function renderAdminView() {
+  const syncing = location.hash === '#sincronizacion';
+  adminTabs.forEach(tab => tab.setAttribute('aria-selected', String(!syncing && tab.dataset.adminTab === localTab)));
+  localPanels.forEach(panel => panel.hidden = syncing || panel.dataset.adminPanel !== localTab);
+  $('.admin-note').hidden = syncing;
+  $('#admin-sync-panel').hidden = !syncing;
+  if (syncing) syncLink.setAttribute('aria-current', 'location');
+  else syncLink.removeAttribute('aria-current');
+}
+window.addEventListener('hashchange', renderAdminView);
+adminTabs.forEach(button => button.addEventListener('click', () => {
+  localTab = button.dataset.adminTab;
+  if (location.hash === '#sincronizacion') history.replaceState(history.state, '', location.pathname + location.search);
+  renderAdminView();
+  renderSectionLists();
+}));
+renderAdminView();
 $('#download-full').addEventListener('click',()=>fullBackupDownload());
 
 $$('[data-select-set]').forEach(button=>button.addEventListener('click',()=>{const set=button.dataset.selectSet;$$('[data-export-section]').forEach(input=>{const section=SECTIONS.find(item=>item.id===input.dataset.exportSection);input.checked=set==='all'||set===section.group;});}));

@@ -31,13 +31,58 @@ function device(server, account = user) {
   const repo = repository();
   const open = () => globalThis.OdinProfiles.create(raw);
   let profile = open();
-  const sync = (send = input => server.sync(account.id, input)) => createAccountSync(profile, {repository: repo, request: send});
+  const sync = (send = input => server.sync(account.id, input), settings = {}) =>
+    createAccountSync(profile, {repository: repo, request: send, ...settings});
   return {
     sync, raw, repo, reopen() { profile = open(); }, get profile() { return profile; },
     read: key => profile.storage.getItem(key), store: (key, value) => profile.storage.setItem(key, value),
     remove: key => profile.storage.removeItem(key),
   };
 }
+
+test('first sync pauses before applying different data and persists the preventive copy before continuing', async t => {
+  const server = openOdinStore(':memory:');
+  t.after(() => server.close());
+  const existing = device(server);
+  existing.store(favorites, catalog(['remote']));
+  await existing.sync().run();
+
+  const fresh = device(server);
+  fresh.raw.setItem(favorites, catalog(['guest']));
+  fresh.store(theme, appearance('light'));
+  const sync = () => fresh.sync(undefined, {reviewFirstSync: true});
+  assert.equal((await sync().run()).firstSyncRequired, true);
+  assert.equal(fresh.read(favorites), null);
+  assert.equal(existing.read(theme), null);
+  fresh.reopen();
+  assert.equal((await sync().run()).firstSyncRequired, true);
+  await assert.rejects(sync().approveFirstSync(() => { throw new Error('Backup failed'); }), /Backup failed/);
+  assert.equal((await sync().status()).firstSyncRequired, true);
+  assert.equal(fresh.read(favorites), null);
+
+  const copies = [{scope: 'local', value: {favorites: fresh.profile.guestValue(favorites)}}];
+  assert.equal((await sync().approveFirstSync(() => copies)).firstSyncRequired, false);
+  const result = await sync().run();
+  assert.deepEqual(result.firstSyncBackups, copies);
+  assert.equal(fresh.read(favorites), catalog(['remote']));
+  assert.equal(fresh.profile.guestValue(favorites), catalog(['guest']));
+  await existing.sync().run();
+  assert.equal(existing.read(theme), appearance('light'));
+});
+
+test('first sync with matching local data downloads automatically', async t => {
+  const server = openOdinStore(':memory:');
+  t.after(() => server.close());
+  const existing = device(server);
+  existing.store(favorites, catalog(['same']));
+  await existing.sync().run();
+  const fresh = device(server);
+  fresh.raw.setItem(favorites, catalog(['same']));
+  const result = await fresh.sync(undefined, {reviewFirstSync: true}).run();
+  assert.equal(result.firstSyncRequired, false);
+  assert.equal(fresh.read(favorites), catalog(['same']));
+  assert.equal(fresh.profile.guestValue(favorites), catalog(['same']));
+});
 
 test('two devices pull fresh data, exchange disjoint edit and deletion, and isolate another account', async t => {
   const server = openOdinStore(':memory:');

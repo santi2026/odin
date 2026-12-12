@@ -94,6 +94,16 @@ function updateRemote(state, row) {
   if ((state.remote[row.id]?.revision ?? 0) < row.revision) state.remote[row.id] = row;
 }
 
+function hasFirstSyncDifferences(profile, state) {
+  return ACCOUNT_STORAGE_KEYS.some(id => {
+    const remote = state.remote[id]?.value ?? null;
+    return [profile.storage.getItem(id), profile.guestValue(id)].some(raw => {
+      if (raw === null) return false;
+      try { return sharedValue(id, raw) !== remote; } catch { return true; }
+    });
+  });
+}
+
 function validResponse(result, input) {
   const fail = () => { throw new Error('ODÍN ha recibido una respuesta de sincronización no válida.'); };
   if (result?.version !== SYNC_VERSION || !Number.isSafeInteger(result.cursor) || result.cursor < input.cursor ||
@@ -148,7 +158,7 @@ function batch(items, cursor) {
   return {input, oversized};
 }
 
-export function createAccountSync(profile, {repository, request, now = Date.now} = {}) {
+export function createAccountSync(profile, {repository, request, now = Date.now, reviewFirstSync = false} = {}) {
   if (!profile.user) throw new Error('La sincronización requiere una cuenta de Izar.');
   const repo = repository ?? openSyncRepository(profile.id);
   const send = request ?? (input => accountRequest('sync', {data: input, user: profile.user}));
@@ -183,8 +193,12 @@ export function createAccountSync(profile, {repository, request, now = Date.now}
       for (const row of result.conflicts) if (current.sent) delete current.sent[row.id];
       current.cursor = result.cursor;
       current.more = result.more;
+      if (reviewFirstSync && !current.last && !current.firstSyncReview) current.firstSyncReview = 'checking';
+      if (!current.more && current.firstSyncReview === 'checking') {
+        current.firstSyncReview = hasFirstSyncDifferences(profile, current) ? 'required' : 'complete';
+      }
       current.last = now();
-      if (!current.more) reconcile(profile, current);
+      if (!current.more && current.firstSyncReview !== 'required') reconcile(profile, current);
       committed = true;
     });
     return {next, committed};
@@ -196,7 +210,7 @@ export function createAccountSync(profile, {repository, request, now = Date.now}
     let pull = true;
     for (let step = 0; step < limit; step++) {
       profile.assertCurrent();
-      if (profile.pendingLogout()) return describe(state);
+      if (profile.pendingLogout() || state.firstSyncReview === 'required') return describe(state);
       const {items} = inspect(profile, state);
       const {input} = batch(pull || state.more ? [] : items, state.cursor);
       if (!pull && !state.more && !input.changes.length) return describe(state);
@@ -211,10 +225,11 @@ export function createAccountSync(profile, {repository, request, now = Date.now}
     const {items, invalid} = inspect(profile, state);
     invalid.push(...batch(items, state.cursor).oversized);
     return {
-      conflicts: state.more ? [] : items.filter(item => item.conflict),
+      conflicts: state.more || state.firstSyncReview === 'required' ? [] : items.filter(item => item.conflict),
       pending: items.filter(item => item.pending && !item.conflict && !invalid.includes(item.id)).length,
       saved: Object.values(state.saved),
       invalid: [...new Set(invalid)], last: state.last, more: state.more || continuation,
+      firstSyncRequired: state.firstSyncReview === 'required', firstSyncBackups: state.firstSyncBackups ?? [],
     };
   }
 
@@ -231,6 +246,16 @@ export function createAccountSync(profile, {repository, request, now = Date.now}
     run() {
       if (!running) running = cycle().finally(() => { running = undefined; });
       return running;
+    },
+    async approveFirstSync(makeBackups) {
+      const state = await repo.transact(current => {
+        profile.assertCurrent();
+        if (profile.pendingLogout()) throw new Error('La sesión se está cerrando.');
+        if (current.firstSyncReview !== 'required') return false;
+        if (makeBackups) current.firstSyncBackups = makeBackups();
+        current.firstSyncReview = 'complete';
+      });
+      return describe(state);
     },
     async resolve(preview, choice) {
       if (choice !== 'local' && choice !== 'remote') throw new Error('Elige una de las dos versiones.');

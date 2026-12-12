@@ -1,53 +1,57 @@
-.odin-account-trigger{display:flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:40px;padding:8px 10px;border:1px solid var(--line,#293a56);border-radius:11px;background:var(--surface,#101827);color:var(--text,#edf3fb);font:500 13px system-ui;cursor:pointer}
+.site-header nav .odin-account-trigger{display:flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:40px;padding:8px 10px;border:1px solid var(--line,#293a56);border-radius:11px;background:var(--surface,#101827);color:var(--text,#edf3fb);font:500 13px system-ui;text-decoration:none}
+.site-header nav .odin-account-trigger::after{content:none}
 .odin-account-trigger svg,.account-password svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .odin-account-trigger span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .odin-account-trigger[data-conflicts]:not([data-conflicts=""]){position:relative}
-.odin-account-trigger[data-conflicts]:not([data-conflicts=""])::after{content:attr(data-conflicts);position:absolute;inset:-5px -5px auto auto;min-width:16px;padding:1px 3px;border-radius:20px;background:#a54627;color:white;font:700 11px/1.35 system-ui}
-.odin-account-dialog{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:85dvh;margin:auto;padding:24px;border:1px solid var(--line,#293a56);border-radius:20px;background:var(--surface,#101827);color:var(--text,#edf3fb);font:400 15px/1.5 system-ui;overflow:auto;box-shadow:0 24px 80px #0006}
-.odin-account-dialog::backdrop{background:#0009}
-.odin-account-dialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
-.odin-account-dialog h2{margin:0;font:400 1.8rem/1.2 Georgia,serif;text-transform:none;letter-spacing:normal;color:inherit}
-.odin-account-dialog .account-eyebrow{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold,#efc978)}
-.odin-account-dialog p{margin:9px 0;font:inherit;color:var(--muted,#a9bad4);text-transform:none}
-.odin-account-dialog button,.odin-account-dialog a{font:600 14px/1.4 system-ui}
-.odin-account-dialog button{min-height:40px;padding:10px 14px;border:1px solid var(--line,#293a56);border-radius:10px;background:var(--surface-2,#1b2b45);color:var(--text,#edf3fb);cursor:pointer}
-.odin-account-dialog button:disabled{opacity:.5;cursor:default}
-.odin-account-dialog button:focus-visible,.odin-account-dialog a:focus-visible,.odin-account-dialog input:focus-visible,.odin-account-dialog summary:focus-visible,.odin-account-trigger:focus-visible{outline:2px solid var(--blue,#7da7ff);outline-offset:3px}
-.odin-account-dialog .account-close{padding:0;min-width:40px;font-size:25px;font-weight:400}
-.odin-account-dialog .account-current{padding:15px;border:1px solid var(--line,#293a56);border-radius:12px;background:var(--surface-2,#1b2b45)}
-.odin-account-dialog .account-current strong{font-size:18px;overflow-wrap:anywhere}
-.odin-account-dialog .account-storage-note{font-size:13px}
-.odin-account-dialog details{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#293a56)}
-.odin-account-dialog summary{cursor:pointer;font-weight:600;color:var(--blue,#7da7ff)}
-.odin-account-dialog form{display:grid;gap:13px;margin-top:16px}
-.odin-account-dialog label{display:grid;gap:5px;font-size:14px;font-weight:600}
-.odin-account-dialog input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line,#293a56);border-radius:10px;background:var(--bg,#0b1220);color:var(--text,#edf3fb);font:400 16px system-ui;text-transform:none}
-.odin-account-dialog input[name=username]{text-transform:uppercase}
-.odin-account-dialog .account-password{display:flex;gap:8px;align-items:stretch}
-.odin-account-dialog .account-password button{display:grid;place-items:center;flex-shrink:0;width:46px;padding:8px}
-.odin-account-dialog .account-help{font-size:12px;margin:0}
-.odin-account-dialog .account-primary{background:var(--blue,#7da7ff);color:#071326;border-color:transparent}
-html[data-theme=light] .odin-account-dialog .account-primary{color:#fff}
-.odin-account-dialog .account-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
-.odin-account-dialog a{color:var(--blue,#7da7ff)}
-.odin-account-dialog .account-feedback{font-size:13px;color:var(--blue,#7da7ff)}
-.odin-account-dialog .account-feedback:empty{display:none}
-.odin-account-dialog .account-feedback.is-error{color:#ffb5ad}
-html[data-theme=light] .odin-account-dialog .account-feedback.is-error{color:#a62323}
-.odin-account-dialog .account-import-list{display:grid;gap:9px;margin:14px 0;max-height:240px;overflow:auto}
-.odin-account-dialog .account-import-list label{display:flex;align-items:flex-start;gap:10px;padding:8px;border:1px solid var(--line,#293a56);border-radius:9px}
-.odin-account-dialog .account-import-list small{display:block;font-size:12px;font-weight:400;color:var(--muted,#a9bad4)}
-.odin-account-dialog input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--blue,#7da7ff)}
-.odin-account-dialog [data-account-logout]{margin-top:20px;padding-top:16px;border-top:1px solid var(--line,#293a56)}
-.odin-account-dialog .account-confirm button{margin:6px 6px 0 0}
-.odin-account-dialog [hidden]{display:none!important}
-.account-sync-panel{margin-top:16px;padding:14px;border:1px solid var(--line,#293a56);border-radius:12px}
-.odin-account-dialog .account-sync-panel h3{margin:0 0 7px;font:600 1rem/1.3 system-ui;color:inherit}
-.odin-account-dialog .account-sync-panel p:empty{display:none}
+.site-header nav .odin-account-trigger[data-conflicts]:not([data-conflicts=""])::after{content:attr(data-conflicts);position:absolute;inset:-5px -5px auto auto;min-width:16px;padding:1px 3px;border-radius:20px;background:#a54627;color:white;font:700 11px/1.35 system-ui}
+.odin-account-panel .account-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.odin-account-panel h2{margin:0;font:400 1.8rem/1.2 Georgia,serif;text-transform:none;letter-spacing:normal;color:inherit}
+.odin-account-panel p{margin:9px 0;font:inherit;color:var(--muted,#a9bad4);text-transform:none}
+.odin-account-panel button,.odin-account-panel a{font:600 14px/1.4 system-ui}
+.odin-account-panel button{min-height:40px;padding:10px 14px;border:1px solid var(--line,#293a56);border-radius:10px;background:var(--surface-2,#1b2b45);color:var(--text,#edf3fb);cursor:pointer}
+.odin-account-panel button:disabled{opacity:.5;cursor:default}
+.odin-account-panel button:focus-visible,.odin-account-panel a:focus-visible,.odin-account-panel input:focus-visible,.odin-account-panel summary:focus-visible,.odin-account-trigger:focus-visible{outline:2px solid var(--blue,#7da7ff);outline-offset:3px}
+.odin-account-panel details{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#293a56)}
+.odin-account-panel summary{cursor:pointer;font-weight:600;color:var(--blue,#7da7ff)}
+.odin-account-panel form{display:grid;gap:13px;margin-top:16px}
+.odin-account-panel label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.odin-account-panel input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line,#293a56);border-radius:10px;background:var(--bg,#0b1220);color:var(--text,#edf3fb);font:400 16px system-ui;text-transform:none}
+.odin-account-panel input[name=username]{text-transform:uppercase}
+.odin-account-panel .account-password{display:flex;gap:8px;align-items:stretch}
+.odin-account-panel .account-password button{display:grid;place-items:center;flex-shrink:0;width:46px;padding:8px}
+.odin-account-panel .account-help{font-size:12px;margin:0}
+.odin-account-panel .account-primary{background:var(--gold-fill,var(--gold,#efc978));color:#202018;border-color:transparent}
+.odin-account-panel .account-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+.odin-account-panel a{color:var(--blue,#7da7ff)}
+.odin-account-panel .account-feedback{font-size:13px;color:var(--blue,#7da7ff)}
+.odin-account-panel .account-feedback:empty{display:none}
+.odin-account-panel .account-feedback.is-error{color:#ffb5ad}
+html[data-theme=light] .odin-account-panel .account-feedback.is-error{color:#a62323}
+.odin-account-panel .account-import-list{display:grid;gap:9px;margin:14px 0;max-height:240px;overflow:auto}
+.odin-account-panel .account-import-list label{display:flex;align-items:flex-start;gap:10px;padding:8px;border:1px solid var(--line,#293a56);border-radius:9px}
+.odin-account-panel .account-import-list small{display:block;font-size:12px;font-weight:400;color:var(--muted,#a9bad4)}
+.odin-account-panel input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--blue,#7da7ff)}
+.odin-account-panel .account-confirm button{margin:6px 6px 0 0}
+.odin-account-panel [hidden]{display:none!important}
+.account-sync-panel{margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#293a56)}
+.account-sync-status{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.odin-account-panel [data-sync-status]{font-weight:700;color:var(--text)}
+.odin-account-panel [data-sync-last]{font-size:.875em}
+.odin-account-panel .account-check{display:flex;align-items:center;gap:8px;margin:.75rem 0}
+.odin-account-panel .account-backup-actions:not(:has(> :not([hidden]))){display:none}
+.admin-view-controls{display:flex;align-items:stretch;justify-content:space-between;gap:.8rem;margin-bottom:1.4rem}
+.admin-view-controls .admin-tabs{margin-bottom:0}
+.admin-note[hidden]{display:none}
+.admin-sync-link{display:grid;place-items:center;align-self:stretch;padding:.75rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--blue);font-weight:800;text-decoration:none}
+.admin-sync-link[aria-current]{background:var(--gold-fill,var(--gold));color:#202018}
+.admin-sync-link:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.odin-account-panel .account-sync-panel h3{margin:0 0 7px;font:600 1rem/1.3 system-ui;color:inherit}
+.odin-account-panel .account-sync-panel p:empty{display:none}
 .account-sync-conflicts article{margin-top:12px;padding:12px;border:1px solid var(--line,#293a56);border-radius:10px}
-.odin-account-dialog .account-sync-conflicts details{margin-top:7px;padding-top:5px;border-top:0}
+.odin-account-panel .account-sync-conflicts details{margin-top:7px;padding-top:5px;border-top:0}
 .account-sync-conflicts pre{margin:8px 0;max-height:12rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .account-sync-refresh{position:fixed;z-index:110;inset:auto 12px 12px auto;width:min(410px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,#293a56);border-radius:12px;background:var(--surface,#101827);color:var(--text,#edf3fb);box-shadow:0 8px 28px #0005;font:400 14px/1.4 system-ui}
 .account-sync-refresh button{flex-shrink:0;min-height:40px;padding:8px 12px;border:1px solid var(--line,#293a56);border-radius:8px;background:var(--surface-2,#1b2b45);color:inherit;cursor:pointer}
 @media(max-width:400px){.account-sync-refresh{align-items:flex-start;flex-direction:column}}
-@media(max-width:700px){.site-header .odin-account-trigger span{display:none}.site-header .odin-account-trigger{padding:6px;min-width:32px;width:32px;height:36px}.odin-account-dialog{padding:18px}}
+@media(max-width:700px){.site-header nav .odin-account-trigger span{display:none}.site-header nav .odin-account-trigger{padding:6px;min-width:32px;width:32px;height:36px}.admin-view-controls{flex-wrap:wrap}.admin-sync-link{width:100%}}
+@media(max-width:580px) and (orientation:portrait){.site-header .time-center-trigger{grid-template-columns:minmax(0,1fr) 28px}.site-header .tc-moon-link{display:none}}
