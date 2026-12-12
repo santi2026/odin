@@ -50,7 +50,8 @@ export async function forwardOdin(request, env, fetcher = fetch) {
     }
     const body = request.method === 'POST' ? await boundedBody(request.body) : undefined;
     const upstream = await fetcher(new URL(incoming.pathname, base), {method: request.method, headers, body,
-      redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15_000)});
+      redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15_000)});
+    if (upstream.status >= 300 && upstream.status < 400) return upstreamUnavailable(route, upstream.status);
     if (!upstream.headers.get('Content-Type')?.includes('application/json')) return upstreamUnavailable(route, upstream.status);
     const responseHeaders = new Headers({'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'});
     // Rebuild cookies, never relay arbitrary attributes or cookies from the upstream.

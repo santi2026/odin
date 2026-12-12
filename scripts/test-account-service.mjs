@@ -212,7 +212,7 @@ test('Cloudflare forwards only ODIN routes, its own cookie and protected routing
     assert.equal(options.headers.get('Cookie'), '__Host-odin=' + token);
     assert.equal(options.headers.get('CF-Access-Client-Secret'), env.ODIN_ACCESS_SECRET);
     assert.equal(options.headers.get('X-ODIN-Account'), id);
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     return Response.json({ok: true}, {headers: {'Set-Cookie': 'other=private', 'X-private': 'secret'}});
   };
   const response = await forwardOdin(make(), env, relay);
@@ -229,6 +229,11 @@ test('Cloudflare forwards only ODIN routes, its own cookie and protected routing
     headers: {'Set-Cookie': `__Host-odin=${token}; Domain=evil.example; Path=/unsafe; SameSite=None`},
   }));
   assert.equal(login.headers.get('Set-Cookie'), `__Host-odin=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict`);
+  const redirect = await forwardOdin(make(), env, async () => Response.json({}, {
+    status: 307, headers: {Location: 'https://other.example/'},
+  }));
+  assert.equal(redirect.status, 503);
+  assert.equal(redirect.headers.get('Location'), null);
   const failed = await forwardOdin(make(), env, async () => { throw new Error('private connection details'); });
   assert.equal(failed.status, 503);
   assert.deepEqual(await failed.json(), {error: 'unavailable'});
