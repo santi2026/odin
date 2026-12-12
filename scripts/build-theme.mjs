@@ -18,7 +18,7 @@ export function convert(css){
   tree.walkAtRules(rule=>{if(/keyframes|font-face|import/.test(rule.name))rule.remove();});
   tree.walkRules(rule=>{
     // Keep clock faces, photographic backgrounds and decorative illustrations intentional.
-    if(/clock-date|clock-stage|clock-flip|flip-digit|flip-tile|clock-analog|analog-face|analog-hand|clock-digital|clock-standard|tcf-flip|tool-art|tool-visual|tool-cover|cover-|moon-disc/.test(rule.selector)){rule.remove();return;}
+    if(/clock-date|clock-stage|clock-flip|flip-|clock-analog|analog-face|analog-hand|clock-digital|clock-standard|tcf-flip|tool-art|tool-visual|tool-cover|cover-|moon-disc/.test(rule.selector)){rule.remove();return;}
     const background=rule.nodes.find(node=>node.type==='decl'&&/^(background|background-color)$/.test(node.prop))?.value||'';
     const goldControl=/^var\(--gold\)$/.test(background.trim());
     const originalText=rule.nodes.find(node=>node.type==='decl'&&node.prop==='color');
