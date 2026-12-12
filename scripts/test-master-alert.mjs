@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {MASTER_KEY,ALERT_LIFETIME,ALERT_SOUNDS,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice,masterTitle} from '../master-alert-core.js';
+import {MASTER_KEY,ALERT_LIFETIME,ALERT_SOUNDS,alertSoundLabel,activeMaster,receiveMaster,masterTiming,snoozeMaster,soundChoice,masterTitle} from '../master-alert-core.js';
 import {nextOccurrence,readCountdownState,writeCountdownState} from '../countdown-data.js';
 import {buildBackup} from '../preview-admin/admin-core.js';
 
@@ -48,7 +48,7 @@ class TestDate extends Date{static now(){return clock;}}
 const locks={request:async(_name,_options,fn)=>fn({name:'odin-master-alert'})};
 class TestAudio{state='running';currentTime=0;resume(){return Promise.resolve();}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){return this;},disconnect(){}};}createOscillator(){return {frequency:{setValueAtTime(){}},connect:node=>node,start(){plays++;},stop(){},disconnect(){}};}}
 const runtime=(await readFile(new URL('../master-alert.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'').replace(/export /g,'');
-function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){},dispatchEvent(){}},Event,Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,soundChoice,masterTitle,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;globalThis.stop=stopMasterAlert;globalThis.hide=hideView;',context);return context;}
+function makeRuntime(id){const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=>id},navigator:{locks},document:{addEventListener(){}},window:{addEventListener(){},dispatchEvent(){}},Event,Date:TestDate,Set,Intl,AudioContext:TestAudio,console,setTimeout(){},MASTER_KEY,ALERT_SOUNDS,alertSoundLabel,soundChoice,masterTitle,language:'es',locale:'es-ES',say:es=>es,activeMaster:(value,time=clock)=>activeMaster(value,time),receiveMaster:(value,candidate,time=clock)=>receiveMaster(value,candidate,time),masterTiming:(value,time=clock)=>masterTiming(value,time),snoozeMaster});vm.runInContext(runtime+'\nglobalThis.cycle=runMasterCycle;globalThis.submit=submitMasterAlert;globalThis.stop=stopMasterAlert;globalThis.hide=hideView;',context);return context;}
 const first=makeRuntime('first'),second=makeRuntime('second');
 await first.cycle(()=>first.submit(event));const firstSounds=plays;assert.ok(firstSounds>0);
 await second.cycle();assert.equal(plays,firstSounds,'A second tab cannot replay the same sound slot');
@@ -72,6 +72,14 @@ assert.equal(masterTitle({source:'Alarma',title:'Alarma'}),'Alarma sin nombre');
 assert.equal(masterTitle({source:'Alarma',title:'  alarma  '}),'Alarma sin nombre');
 assert.equal(masterTitle({source:'Alarma',title:'Reunión'}),'Reunión');
 assert.equal(masterTitle({source:'Temporizador',title:''}),'Temporizador sin nombre');
+assert.equal(masterTitle({source:'Alarma',title:'Alarma'},'en'),'Unnamed alarm');
+assert.equal(masterTitle({source:'Temporizador',title:'Temporizador finalizado'},'en'),'Timer finished');
+assert.equal(masterTitle({source:'Concentración',title:'Descanso terminado'},'ca'),'Descans acabat');
+assert.equal(masterTitle({source:'Alarma',title:'Temporizador finalizado'},'en'),'Temporizador finalizado');
+assert.equal(masterTitle({id:'countdown:general:christmas:1',source:'Cuenta atrás',title:'Navidad'},'ca'),'Nadal');
+assert.equal(masterTitle({id:'countdown:personal:1',source:'Cuenta atrás',title:'Navidad'},'ca'),'Navidad');
+assert.equal(alertSoundLabel('gentle','ca'),'Avís suau');
+assert.equal(alertSoundLabel('triple','en'),'Three chimes');
 vm.runInContext('globalThis.make=makeView;',first);
 const controls=new Map(),panelMock={hidden:true,setAttribute(){},addEventListener(){},querySelector(selector){if(!controls.has(selector))controls.set(selector,{addEventListener(){},value:'bell'});return controls.get(selector);}};
 const content={name:'clock-and-modules'},children=[content];

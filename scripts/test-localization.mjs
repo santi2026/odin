@@ -54,4 +54,8 @@ assert.equal(body.childNodes.find(node => node.tagName === 'code').childNodes[0]
 const textarea = body.childNodes.find(node => node.tagName === 'textarea');
 assert.equal(textarea.childNodes[0].value, 'Desar canvis');
 assert.ok(textarea.attrs.some(attr => attr.name === 'data-odin-l10n'));
+const alertModule = "import {submitMasterAlert} from './master-alert.js?v=4&profiles=2';\nsubmitMasterAlert({title:'Desar canvis'});";
+const localizedAlert = jsCopy(alertModule, null, 'alert-sources.js', dictionaries, 'release');
+assert.match(localizedAlert, /master-alert\.js\?v=4&profiles=2&idioma=release/);
+assert.match(localizedAlert, /title:'Desar canvis'/);
 console.log('LOCALIZATION_TESTS=PASS');

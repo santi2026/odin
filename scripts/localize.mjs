@@ -192,6 +192,8 @@ export function jsCopy(js, loc, file, dictionaries, version) {
       const next = versionAsset(path.text, version);
       if (next !== path.text) edits.push({start: path.getStart(source), end: path.end, value: JSON.stringify(next)});
     }
+    // The alert engine stores canonical titles. Localize them when displaying the notice.
+    if (file === 'alert-sources.js') return;
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
         ts.isPropertyAccessExpression(node.left) && displayProperty.test(node.left.name.text)) {
       candidate(node.right, node.left.name.text === 'innerHTML' ? 'html' : 'text');
@@ -267,7 +269,7 @@ export async function collectMessages(source, files) {
 
 const shared = [
   'account-client.js', 'account-ui.js', 'account-sync-ui.js', 'account-sync.js', 'profile-bootstrap.js',
-  'theme.js', 'global-timer.js', 'time-center.js', 'master-alert.js', 'master-alert-core.js',
+  'theme.js', 'global-timer.js', 'alert-sources.js', 'time-center.js', 'master-alert.js', 'master-alert-core.js',
 ];
 
 const startLanguage = `<script>(()=>{try{const lang=localStorage.getItem('odin-language-v1');if(lang==='ca'||lang==='en')document.documentElement.lang=lang;}catch{}})();</script>`;

@@ -35,7 +35,7 @@ function tcEscape(value){return String(value??'').replace(/[&<>"']/g,char=>({'&'
 function tcReminderState(now=Date.now()){
   const master=activeMaster(tcRead(MASTER_KEY),now),timing=masterTiming(master,now);
   if(!master||!timing)return null;
-  return {id:master.id,title:masterTitle(master),source:master.source,waiting:timing.waiting,remaining:timing.waiting?timing.remaining:timing.slot===4?timing.expiresIn:timing.nextSound};
+  return {id:master.id,title:masterTitle(master,language),source:master.source,waiting:timing.waiting,remaining:timing.waiting?timing.remaining:timing.slot===4?timing.expiresIn:timing.nextSound};
 }
 function tcMountReminder(doc,parent,before,{allowFloating=false}={}){
   const section=doc.createElement('section');section.className='tc-reminder-card';section.hidden=true;section.setAttribute('aria-label','Recordatorio pendiente');

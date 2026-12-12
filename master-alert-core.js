@@ -1,9 +1,39 @@
+import {calendarLabel} from './calendar-data.js?v=3';
+
 export const MASTER_KEY='odin-alert-master-v1';
 export const ALERT_MINUTE=60_000;
 export const ALERT_LIFETIME=5*ALERT_MINUTE;
 export const ALERT_SOUNDS={bell:'Campana clara',digital:'Alarma digital',triple:'Tres avisos',gentle:'Aviso suave'};
 export const soundChoice=value=>Object.hasOwn(ALERT_SOUNDS,value)?value:'bell';
-export function masterTitle(value){const title=String(value?.title||'').trim(),source=String(value?.source||'Aviso').trim();return !title||title.toLocaleLowerCase('es')===source.toLocaleLowerCase('es')?`${source} sin nombre`:title;}
+const soundLabels={
+  ca:{bell:'Campana clara',digital:'Alarma digital',triple:'Tres avisos',gentle:'Avís suau'},
+  en:{bell:'Clear bell',digital:'Digital alarm',triple:'Three chimes',gentle:'Gentle alert'},
+};
+const unnamedTitles={
+  ca:{Alarma:'Alarma sense nom',Temporizador:'Temporitzador sense nom',Concentración:'Concentració sense nom','Cuenta atrás':'Compte enrere sense nom',Aviso:'Avís sense nom'},
+  en:{Alarma:'Unnamed alarm',Temporizador:'Unnamed timer',Concentración:'Unnamed focus session','Cuenta atrás':'Unnamed countdown',Aviso:'Unnamed alert'},
+};
+const completionTitles={
+  ca:{'Temporizador finalizado':'Temporitzador finalitzat','Concentración terminada':'Sessió de concentració acabada','Descanso terminado':'Descans acabat'},
+  en:{'Temporizador finalizado':'Timer finished','Concentración terminada':'Focus session finished','Descanso terminado':'Break finished'},
+};
+
+export function alertSoundLabel(value,language='es'){
+  const id=soundChoice(value);
+  return soundLabels[language]?.[id]??ALERT_SOUNDS[id];
+}
+
+export function masterTitle(value,language='es'){
+  const title=String(value?.title||'').trim(),source=String(value?.source||'Aviso').trim();
+  if(!title||title.toLocaleLowerCase('es')===source.toLocaleLowerCase('es')){
+    const labels=unnamedTitles[language];
+    return labels&&Object.hasOwn(labels,source)?labels[source]:`${source} sin nombre`;
+  }
+  const completed=completionTitles[language];
+  if((source==='Temporizador'||source==='Concentración')&&completed&&Object.hasOwn(completed,title))return completed[title];
+  if(source==='Cuenta atrás'&&value.id?.startsWith('countdown:general:'))return calendarLabel(title,language);
+  return title;
+}
 
 export function activeMaster(value,now=Date.now()){
   if(!value||typeof value!=='object'||!['active','snoozed'].includes(value.status)||typeof value.id!=='string'||!Number.isFinite(value.dueAt)||!Number.isFinite(value.originalDueAt)||value.dueAt+ALERT_LIFETIME<=now)return null;

@@ -10,7 +10,7 @@ const events=[];
 const windowMock={dispatchEvent:event=>events.push(event.type),addEventListener(){}};
 const documentMock={querySelector:()=>null};
 const source=(await readFile(new URL('../time-center.js',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');
-const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console,MASTER_KEY,activeMaster,masterTiming,masterTitle,say:es=>es,locale:'es-ES'});
+const context=vm.createContext({localStorage:storage,window:windowMock,document:documentMock,Event,Date,Intl,URL,console,MASTER_KEY,activeMaster,masterTiming,masterTitle,say:es=>es,language:'es',locale:'es-ES'});
 vm.runInContext(`${source}\nglobalThis.toggle=tcToggleTimer;globalThis.openNavigation=tcOpenNavigation;`,context);
 
 const now=Date.now();
