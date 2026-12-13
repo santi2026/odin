@@ -55,7 +55,7 @@
     {
       "id": "U19", "order": 19, "slug": "mi-ip", "category": "Digital", "name": "Mi IP y redes",
       "description": "Consulta IP, dominios y Whois; comprueba IPv6 y calcula subredes CIDR.", "status": "available", "href": "/preview-ip/", "cover": "ip", "icon": "⌁", "featured": false,
-      "preview": "<small>Tu IP pública</small><b id=\"live-public-ip\">Consultando…</b><i id=\"live-ip-type\">Conexión actual</i><small>DNS · WHOIS · IPv6 · CIDR</small>"
+      "preview": "<div class=\"cover-mini-panel ip-cover-address\"><small>Tu IP pública</small><b id=\"live-public-ip\">Consultando…</b><small id=\"live-ip-type\">Conexión actual</small></div><div class=\"cover-mini-row\"><span>DNS</span><span>WHOIS</span><span>CIDR</span></div>"
     },
     {
       "id": "U16", "order": 16, "slug": "codigos-qr", "category": "Digital", "name": "Códigos QR",
@@ -119,7 +119,7 @@
       "cover": "authenticator",
       "icon": "◷",
       "featured": false,
-      "preview": "<div class=\"auth-cover-ui\"><small>CÓDIGO TEMPORAL</small><b>123&nbsp;456</b><div><i></i></div><span>◷ 30 segundos · Solo en tu navegador</span></div>"
+      "preview": "<small>Código temporal</small><div class=\"cover-mini-row auth-cover-digits\"><b>123</b><b>456</b></div><div class=\"auth-cover-time\"><i></i><small>30 segundos</small></div>"
     },
     {
       "id": "U23",
@@ -133,7 +133,7 @@
       "cover": "web-extractor",
       "icon": "↗",
       "featured": false,
-      "preview": "<div class=\"web-extractor-cover\"><small>https://ejemplo.com</small><strong>Una página, todos sus datos</strong><div><span>META <b>12</b></span><span>IMÁGENES <b>24</b></span><span>ENLACES <b>48</b></span></div><i>HTML · TEXTO · TABLAS · CORREOS</i></div>"
+      "preview": "<div class=\"cover-mini-panel extractor-cover-url\"><span>↗</span> ejemplo.com</div><div class=\"cover-mini-row extractor-cover-counts\"><span><b>12</b><small>Meta</small></span><span><b>24</b><small>Imágenes</small></span><span><b>48</b><small>Enlaces</small></span></div>"
     },
     {
       "id": "U24",
@@ -147,7 +147,7 @@
       "cover": "certificates",
       "icon": "◇",
       "featured": false,
-      "preview": "<div class=\"certificates-cover\"><small>CERTIFICADOS WEB · ONLINE / LOCAL</small><strong>HTTPS</strong><div><span>Web</span><i>→</i><span>Autoridad</span><i>→</i><span>Raíz</span></div><b>CADUCIDAD · CLAVES · CADENA</b></div>"
+      "preview": "<div class=\"cover-mini-panel certificate-cover-mark\"><span>✓</span><strong>HTTPS</strong></div><div class=\"cover-mini-row certificate-cover-chain\"><span>Web</span><i>→</i><span>Autoridad</span><i>→</i><span>Raíz</span></div>"
     }
   ]
 }

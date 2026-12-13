@@ -30,7 +30,8 @@ const labels = { available: say('Disponible','Disponible','Available'), next: sa
 const grid = document.querySelector('#tool-grid');
 let activeFilter = 'all';
 const input = document.querySelector('#tool-search'),empty = document.querySelector('#empty-state');
-function renderCards(){grid.replaceChildren();for(const tool of orderedTools()){const favorite=preferences.favorites.includes(tool.slug),card=document.createElement('article');card.className=`tool-card status-${tool.status}`;card.dataset.toolName=`${tool.name} ${tool.description} ${tool.category}`.toLowerCase();card.dataset.category=tool.category;card.dataset.slug=tool.slug;card.innerHTML=`<button class="favorite-toggle${favorite?' is-favorite':''}" type="button" aria-pressed="${favorite}" aria-label="${favorite?say('Quitar de favoritos','Treu dels preferits','Remove from favourites'):say('Añadir a favoritos','Afegeix als preferits','Add to favourites')}: ${tool.name}" title="${favorite?say('Quitar de favoritos','Treu dels preferits','Remove from favourites'):say('Añadir a favoritos','Afegeix als preferits','Add to favourites')}">★</button><div class="tool-cover cover-${tool.cover}" aria-hidden="true"><span class="cover-code">${tool.id}</span><div class="cover-preview">${tool.preview}</div></div><div class="tool-card-copy"><div class="tool-meta"><span class="tool-category">${categoryLabel(tool.category)}</span><span class="status-pill pill-${tool.status}">${labels[tool.status]}</span></div><h3>${tool.name}</h3><p>${tool.description}</p></div>${tool.href?`<a class="card-hit-area" href="${tool.href}" aria-label="${say('Abrir','Obre','Open')} ${tool.name}"><span class="sr-only">${say('Abrir','Obre','Open')} ${tool.name}</span></a>`:''}`;card.querySelector('.favorite-toggle').addEventListener('click',()=>{preferences.favorites=favorite?preferences.favorites.filter(slug=>slug!==tool.slug):[...preferences.favorites,tool.slug];savePreferences();renderFilters();renderCards()});grid.append(card)}updateCards()}
+let publicIp;
+function renderCards(){grid.replaceChildren();for(const tool of orderedTools()){const favorite=preferences.favorites.includes(tool.slug),card=document.createElement('article');card.className=`tool-card status-${tool.status}`;card.dataset.toolName=`${tool.name} ${tool.description} ${tool.category}`.toLowerCase();card.dataset.category=tool.category;card.dataset.slug=tool.slug;card.innerHTML=`<button class="favorite-toggle${favorite?' is-favorite':''}" type="button" aria-pressed="${favorite}" aria-label="${favorite?say('Quitar de favoritos','Treu dels preferits','Remove from favourites'):say('Añadir a favoritos','Afegeix als preferits','Add to favourites')}: ${tool.name}" title="${favorite?say('Quitar de favoritos','Treu dels preferits','Remove from favourites'):say('Añadir a favoritos','Afegeix als preferits','Add to favourites')}">★</button><div class="tool-cover cover-${tool.cover}" aria-hidden="true"><span class="cover-code">${tool.id}</span><div class="cover-preview">${tool.preview}</div></div><div class="tool-card-copy"><div class="tool-meta"><span class="tool-category">${categoryLabel(tool.category)}</span><span class="status-pill pill-${tool.status}">${labels[tool.status]}</span></div><h3>${tool.name}</h3><p>${tool.description}</p></div>${tool.href?`<a class="card-hit-area" href="${tool.href}" aria-label="${say('Abrir','Obre','Open')} ${tool.name}"><span class="sr-only">${say('Abrir','Obre','Open')} ${tool.name}</span></a>`:''}`;card.querySelector('.favorite-toggle').addEventListener('click',()=>{preferences.favorites=favorite?preferences.favorites.filter(slug=>slug!==tool.slug):[...preferences.favorites,tool.slug];savePreferences();renderFilters();renderCards()});grid.append(card)}showPublicIp();updateCards()}
 function updateCards() { const query = input.value.trim().toLocaleLowerCase('es'); let visible = 0; for (const card of grid.querySelectorAll('.tool-card')) { const matchText = card.dataset.toolName.includes(query), matchCategory = activeFilter === 'all' || activeFilter==='favorites'&&preferences.favorites.includes(card.dataset.slug) || card.dataset.category === activeFilter, match = matchText && matchCategory; card.hidden = !match; if (match) visible++; } empty.hidden = visible !== 0; }
 input.addEventListener('input', updateCards);
 renderFilters();renderCards();
@@ -100,18 +101,25 @@ function updateCountdownCover(){const name=document.querySelector('#live-countdo
 updateCountdownCover();setInterval(updateCountdownCover,30000);window.addEventListener('odin:countdowns-updated',updateCountdownCover);window.addEventListener('odin:calendar-updated',updateCountdownCover);
 
 async function updatePublicIp() {
-  const value = document.querySelector('#live-public-ip');
-  const type = document.querySelector('#live-ip-type');
   try {
     const response = await fetch('https://api64.ipify.org?format=json', { cache: 'no-store' });
     if (!response.ok) throw new Error('IP no disponible');
-    const data = await response.json();
-    value.textContent = data.ip;
-    type.textContent = data.ip.includes(':') ? 'Dirección IPv6' : 'Dirección IPv4';
+    const {ip} = await response.json();
+    publicIp = {address:ip, type:ip.includes(':')
+      ? say('Dirección IPv6','Adreça IPv6','IPv6 address')
+      : say('Dirección IPv4','Adreça IPv4','IPv4 address')};
   } catch {
-    value.textContent = 'No disponible';
-    type.textContent = 'No se pudo consultar';
+    publicIp = {
+      address:say('No disponible','No disponible','Unavailable'),
+      type:say('No se pudo consultar','No s’ha pogut consultar','Lookup failed'),
+    };
   }
+  showPublicIp();
+}
+function showPublicIp() {
+  if (!publicIp) return;
+  document.querySelector('#live-public-ip').textContent = publicIp.address;
+  document.querySelector('#live-ip-type').textContent = publicIp.type;
 }
 updatePublicIp();
 

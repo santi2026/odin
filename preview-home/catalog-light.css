@@ -35,7 +35,7 @@ html[data-theme="light"] .catalog-v2 .tool-cover :is(.cover-preview, b, strong, 
   color: var(--cover-ink);
 }
 
-html[data-theme="light"] .catalog-v2 .tool-cover :is(small, i, .cover-code, .cover-timer span, .auth-cover-ui > span) {
+html[data-theme="light"] .catalog-v2 .tool-cover :is(small, i, .cover-code, .cover-timer span) {
   color: var(--cover-muted);
 }
 
@@ -53,10 +53,9 @@ html[data-theme="light"] .catalog-v2 .tool-cover :is(
   .password-window, .identity-doc, .identity-types > *, .text-workshop-tabs > *, .text-workshop-sheet,
   .expense-ledger > *, .expense-settlement, .json-mini-code, .json-mini-table,
   .calculator-cover, .calculator-cover-screen, .calculator-cover-keys > :not(em),
-  .zodiac-cover > div, .auth-cover-ui, .web-extractor-cover, .certificates-cover,
-  .certificates-cover span
+  .zodiac-cover > div
 ),
-html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-clock, .cover-ip) .cover-preview,
+html[data-theme="light"] .catalog-v2 .cover-clock .cover-preview,
 html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-world, .cover-dates, .cover-convert) .cover-preview > span {
   color: var(--cover-ink);
   background: var(--cover-paper);
@@ -64,10 +63,20 @@ html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-world, .cover-dates, 
   box-shadow: none;
 }
 
-html[data-theme="light"] .catalog-v2 .tool-cover :is(.json-mini-table > *, .web-extractor-cover span, .auth-cover-ui > div) {
+html[data-theme="light"] .catalog-v2 .tool-cover .json-mini-table > * {
   background: var(--cover-tint);
   color: var(--cover-ink);
   border-color: var(--cover-line);
+}
+
+html[data-theme="light"] .catalog-v2 .tool-cover:is(.cover-ip, .cover-authenticator, .cover-web-extractor, .cover-certificates) {
+  --mini-paper: var(--cover-paper);
+  --mini-line: var(--cover-line);
+  --mini-ink: var(--cover-ink);
+}
+html[data-theme="light"] .catalog-v2 .certificate-cover-mark span {
+  background: var(--cover-tint);
+  color: var(--cover-ink);
 }
 
 html[data-theme="light"] .catalog-v2 .tool-cover :is(.focus-ring, .moon-orbit) {

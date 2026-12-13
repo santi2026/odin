@@ -41,7 +41,7 @@
     document.addEventListener('click',event=>{if(!control.contains(event.target))close();});
     apply();
   }
-  window.odinTheme={attach,setMode,refresh(){mode=read();apply();}};
+  window.odinTheme={attach,setMode,get mode(){return mode;},refresh(){mode=read();apply();}};
   attach(document);
   system.addEventListener('change',apply);
   window.addEventListener('storage',()=>{mode=read();apply();});

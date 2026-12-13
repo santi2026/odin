@@ -1,9 +1,26 @@
 import {certificateHost,normalizeDomainee,classifyGroup,traceConnection} from './certificates-core.js';
 import {csv,readLimited} from '../preview-web-extractor/extractor-core.js';
-import {languageControl,locale} from '../language.js';
+import {language,languageControl,locale} from '../language.js';
 const $=id=>document.getElementById('cert-'+id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const standalone=document.body.dataset.certificatesMode==='local';
-if(standalone)$('language')?.append(languageControl());
+if(standalone){
+  $('language')?.append(languageControl());
+  const theme=$('theme');
+  if(theme&&window.odinTheme){
+    theme.value=window.odinTheme.mode;
+    theme.addEventListener('change',()=>window.odinTheme.setMode(theme.value));
+    window.addEventListener('storage',()=>{theme.value=window.odinTheme.mode;});
+  }
+}else{
+  for(const link of document.querySelectorAll('[data-cert-open-local]')){
+    const setPreferences=()=>{
+      const mode=window.odinTheme?.mode||document.documentElement.dataset.theme||'dark';
+      link.hash=`preferencias=${language},${mode}`;
+    };
+    setPreferences();
+    for(const type of ['click','auxclick','contextmenu'])link.addEventListener(type,setPreferences);
+  }
+}
 // This marks display-only data for the static translation build.
 const certificateCopy=value=>value;
 const diagnosticCopy=certificateCopy({
