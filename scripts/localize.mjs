@@ -22,6 +22,23 @@ function isCopy(text) {
     !/^[A-Z\d._/-]{2,}$/.test(plain) && !/^[\w-]+\.(?:js|json|html|csv|css|zip|webp|png)$/i.test(plain);
 }
 
+const viewArguments = {
+  'codec.js': {flash:1},
+  'converter-core.js': {factorUnit:1},
+  'extractor.js': {node:1, table:0, selectFilter:0},
+  'network.js': {node:1, facts:1, finish:2},
+  'qr.js': {clearPreview:0, flash:0},
+  'text-workshop.js': {setOutput:[1,2]},
+  'zodiac.js': {showWarning:0, setText:1},
+};
+const viewCollections = {
+  'converter.js': ['notes'],
+  'identifier-core.js': ['CIF_TYPES'],
+  'extractor.js': ['resultLabels'],
+  'network.js': ['rdapEventLabels','scopeLabels'],
+  'text-workshop.js': ['items'],
+};
+
 function htmlSpans(markup) {
   const spans = [];
   function visit(node) {
@@ -142,6 +159,7 @@ function versionAsset(path, version) {
 
 export function jsCopy(js, loc, file, dictionaries, version) {
   const source = ts.createSourceFile(file, js, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const filename = file.split(/[\\/]/).at(-1);
   const edits = [];
   function candidate(node, kind) {
     if (!node) return;
@@ -176,7 +194,12 @@ export function jsCopy(js, loc, file, dictionaries, version) {
   }
   function displayValuesIn(node) {
     if (!node) return;
-    if (ts.isArrayLiteralExpression(node)) {
+    if (ts.isParenthesizedExpression(node) || ts.isSpreadElement(node)) {
+      displayValuesIn(node.expression);
+    } else if (ts.isConditionalExpression(node)) {
+      displayValuesIn(node.whenTrue);
+      displayValuesIn(node.whenFalse);
+    } else if (ts.isArrayLiteralExpression(node)) {
       for (const entry of node.elements) displayValuesIn(entry);
     } else if (ts.isObjectLiteralExpression(node)) {
       for (const property of node.properties) if (ts.isPropertyAssignment(property)) displayValuesIn(property.initializer);
@@ -202,6 +225,10 @@ export function jsCopy(js, loc, file, dictionaries, version) {
       const name = ts.isIdentifier(node.expression) ? node.expression.text :
         ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : '';
       const args = node.arguments ?? [];
+      const positions = viewArguments[filename]?.[name];
+      if (positions !== undefined) for (const index of [].concat(positions)) displayValuesIn(args[index]);
+      if (file.endsWith('certificates.js') && name === 'el') candidate(args[1], 'text');
+      if (file.endsWith('certificates.js') && name === 'certificateCopy') displayValuesIn(args[0]);
       if (dictionaries && name === 'DateTimeFormat' && args[0] && ts.isStringLiteralLike(args[0]) &&
           args[0].text === 'es-ES') {
         edits.push({start: args[0].getStart(source), end: args[0].end,
@@ -223,6 +250,10 @@ export function jsCopy(js, loc, file, dictionaries, version) {
       displayValuesIn(node.initializer);
     }
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+      if (viewCollections[filename]?.includes(node.name.text)) displayValuesIn(node.initializer);
+      if (filename==='extractor.js' && node.name.text==='tabs' && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
+        for (const entry of node.initializer.elements) if (ts.isArrayLiteralExpression(entry)) candidate(entry.elements[1], 'text');
+      }
       if (/zodiac-core\.js$/.test(file) && uiLists.test(node.name.text)) displayValuesIn(node.initializer);
       if (/(?:moon|zodiac-core|time-center)\.js$/.test(file) && node.name.text === 'names') displayValuesIn(node.initializer);
       if (/(?:theme|theme-bootstrap)\.js$/.test(file) && node.name.text === 'labels') displayValuesIn(node.initializer);
@@ -232,10 +263,17 @@ export function jsCopy(js, loc, file, dictionaries, version) {
         labelProperty.test(node.name.text)) {
       candidate(node.initializer, 'text');
     }
+    if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)) {
+      if (filename==='codec-core.js' && node.name.text==='note') candidate(node.initializer, 'text');
+      if ((filename==='identifier-core.js' && node.name.text==='parts') ||
+          (filename==='identifiers.js' && node.name.text==='types')) displayValuesIn(node.initializer);
+      if (filename==='world.js' && ['name','country','continent'].includes(node.name.text)) candidate(node.initializer, 'text');
+    }
     if (ts.isReturnStatement(node)) {
       let owner = node.parent;
       while (owner && !ts.isFunctionLike(owner)) owner = owner.parent;
       if (owner?.name && ts.isIdentifier(owner.name) && (displayValues.test(owner.name.text) || labelFunction.test(owner.name.text))) displayValuesIn(node.expression);
+      if (filename==='qr-reader.js' && owner?.name?.text==='classifyContent') displayValuesIn(node.expression);
     }
     if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) {
       const {content} = templateParts(node, source);
@@ -265,6 +303,30 @@ export async function collectMessages(source, files) {
     messages.set(text, pages);
   }
   return messages;
+}
+
+export function htmlMessageKeys(html) {
+  return htmlSpans(html).map(span => span.value.trim());
+}
+
+export function verifyTranslations(keys, dictionaries) {
+  const problems = [];
+  const required = new Set(keys);
+  const placeholders = text => [...text.matchAll(/\{\d+\}/g)].map(match => match[0]).sort().join();
+  for (const locale of ['ca', 'en']) {
+    const dictionary = dictionaries[locale] ?? {};
+    for (const [key, value] of Object.entries(dictionary)) {
+      if (typeof value !== 'string' || !value.trim() || placeholders(key) !== placeholders(value)) {
+        problems.push(locale + ' · ' + key);
+      }
+    }
+    for (const key of required) {
+      if (!Object.hasOwn(dictionary, key)) problems.push(locale + ' · ' + key);
+    }
+  }
+  if (problems.length) {
+    throw new Error('Traducciones incompletas o con variables incorrectas (' + problems.length + '):\n' + problems.join('\n'));
+  }
 }
 
 const shared = [
@@ -331,6 +393,7 @@ export async function localizeSite(root, output) {
   const dictionaryText = await readFile(join(root, 'translations.json'), 'utf8');
   const dictionaries = JSON.parse(dictionaryText);
   const files = await languageFiles(root);
+  verifyTranslations((await collectMessages(root, files)).keys(), dictionaries);
   const assets = await Promise.all(files.map(async file => [file, await readFile(join(output, file), 'utf8')]));
   const hash = createHash('sha256').update(dictionaryText)
     .update(await readFile(new URL('./localize.mjs', import.meta.url)));

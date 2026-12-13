@@ -3,7 +3,9 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {createZip} from '../preview-json-studio/json-studio-core.js';
+import {htmlCopy,htmlMessageKeys,jsCopy,verifyTranslations} from './localize.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=resolve(root,'dist'),folder=resolve(dist,'preview-certificates');
+const dictionaries=JSON.parse(await readFile(resolve(root,'translations.json'),'utf8'));
 await mkdir(resolve(folder,'local-source'),{recursive:true});
 const engine=await readFile(resolve(root,'experiments/certificates/probe-core.mjs'),'utf8');
 const pqc=(await readFile(resolve(root,'experiments/certificates/pqc-probe.mjs'),'utf8')).replace('../../preview-certificates/certificates-core.js','../web/preview-certificates/certificates-core.js');
@@ -27,15 +29,48 @@ Los archivos motor/probe-core.mjs y motor/local-server.mjs contienen el código 
 
 Si node no se reconoce, instala Node y vuelve a abrir la terminal. Si el puerto 4178 está ocupado, utiliza el servicio que ya está abierto o cierra la copia anterior. Un cortafuegos corporativo puede requerir permiso para las conexiones salientes a las webs.
 `;
-const files=[{name:'motor/probe-core.mjs',content:engine},{name:'motor/pqc-probe.mjs',content:pqc},{name:'motor/local-server.mjs',content:server},{name:'Iniciar motor.cmd',content:launcher},{name:'LEEME.txt',content:readme}];
+const readmeEnglish=`ODÍN LOCAL CERTIFICATE ANALYSER
+
+Requirements: Node.js LTS 22 or later and Internet access. The analyser runs without installing npm dependencies. Managed computers may require permission to install Node or to connect to public sites.
+
+1. Extract the entire ZIP into one folder.
+2. On Windows, open Iniciar motor.cmd. On macOS, Linux or in a terminal, open that folder and run:
+   node motor/local-server.mjs
+3. Leave the terminal open and visit http://127.0.0.1:4178/preview-certificates/.
+4. Choose EN in the language selector, then click Start engine.
+5. Stop engine cancels any current analysis. Press Ctrl+C in the terminal to end the service.
+
+The service listens on 127.0.0.1 and connects directly to public HTTPS domains. If port 4178 is in use, use the existing instance or close it first. The source is in motor/. The optional PQC tests depend on the groups supported by Node’s built-in OpenSSL and make at most three additional TLS 1.3 connections per domain. The analyser does not check live revocation or predict future browser trust. Reports are saved when you export them.
+`;
+const readmeCatalan=`ANALITZADOR LOCAL DE CERTIFICATS D’ODÍN
+
+Requisits: Node.js LTS 22 o posterior i connexió a Internet. El programa funciona sense instal·lar dependències amb npm. En ordinadors gestionats et poden demanar permís per instal·lar Node o connectar-te a webs públiques.
+
+1. Descomprimeix tot el ZIP en una carpeta.
+2. Al Windows, obre Iniciar motor.cmd. Al macOS, al Linux o al terminal, entra a la carpeta i executa:
+   node motor/local-server.mjs
+3. Deixa el terminal obert i visita http://127.0.0.1:4178/preview-certificates/.
+4. Tria CA al selector d’idioma i prem Activa el motor.
+5. Atura el motor cancel·la l’anàlisi en curs. Prem Ctrl+C al terminal per tancar el servei.
+
+El servei escolta a 127.0.0.1 i es connecta directament als dominis HTTPS públics. Si el port 4178 està ocupat, utilitza el servei que ja està obert o tanca’l. Trobaràs el codi font a motor/. Les proves PQC depenen dels grups admesos per l’OpenSSL integrat a Node i fan un màxim de tres connexions TLS 1.3 addicionals per domini. L’analitzador no comprova la revocació en directe ni anticipa la confiança futura dels navegadors. Els informes es desen quan els exportes.
+`;
+const files=[{name:'motor/probe-core.mjs',content:engine},{name:'motor/pqc-probe.mjs',content:pqc},{name:'motor/local-server.mjs',content:server},{name:'Iniciar motor.cmd',content:launcher},{name:'LEEME.txt',content:readme},{name:'LLEGEIX-ME.txt',content:readmeCatalan},{name:'README.txt',content:readmeEnglish}];
 const onlineHTML=await readFile(resolve(dist,'preview-certificates/index.html'),'utf8');
 const workspace=onlineHTML.split('<!-- analyzer:start -->')[1]?.split('<!-- analyzer:end -->')[0];
 if(!workspace)throw Error('No se encuentra la pantalla del analizador.');
 const localHTML=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analizador local de certificados</title><link rel="stylesheet" href="/src/styles/global.css"><link rel="stylesheet" href="/preview-web-extractor/extractor.css"><link rel="stylesheet" href="/preview-certificates/certificates.css"></head><body class="tool-page" data-certificates-mode="local"><a class="skip-link" href="#contenido">Saltar al contenido</a><main id="contenido" class="wx-page"><header class="wx-heading"><p class="eyebrow">ANÁLISIS LOCAL</p><h1>Certificados web</h1><p>Consulta certificados directamente desde tu ordenador.</p><small>Sin historial · Hasta 10 dominios por consulta</small></header><section class="wx-panel"><h2 class="wx-section-title">Motor local</h2><p id="cert-runtime" class="wx-muted"></p><p id="cert-engine" role="status">Comprobando el servicio local…</p><div class="wx-entry-actions"><button id="cert-activate" type="button" disabled>Activar motor</button><button id="cert-deactivate" type="button" disabled>Parar motor</button></div><p class="wx-muted">Parar motor cancela las consultas y bloquea nuevos análisis. Para cerrar también el servicio, cierra su terminal o pulsa Ctrl+C.</p><label><input id="cert-pqc" type="checkbox" checked> Probar grupos PQC (hasta 3 conexiones TLS adicionales por dominio)</label><p class="wx-muted">El grupo predeterminado se informa por separado. Si el motor no admite un grupo o falla la red, no se declara que el servidor carezca de PQC.</p></section>${workspace.replace('La consulta online utiliza Domainee.','La conexión sale de tu ordenador, sin intermediarios.').replace('«Confiable según la fuente» indica que el proveedor confirma la confianza y la coincidencia del dominio.','«Confiable según la fuente» indica que el motor local ha validado la conexión y el nombre del dominio.').replace('La consulta online no facilita las curvas de las autoridades ni permite evaluar P‑256.','La raíz disponible puede proceder del almacén local del motor.')}</main><script type="module" src="/preview-certificates/certificates.js"></script></body></html>`;
-await writeFile(resolve(folder,'local.html'),localHTML,'utf8');
-files.push({name:'web/preview-certificates/local.html',content:localHTML});
-const assets=['preview-certificates/certificates.js','preview-certificates/certificates-core.js','preview-certificates/certificates.css','preview-certificates/example-report.json','preview-web-extractor/extractor-core.js','preview-web-extractor/extractor.css','src/styles/global.css'];
-for(const asset of assets)files.push({name:'web/'+asset,content:await readFile(resolve(dist,asset))});
+const localWithLanguage=localHTML.replace('<p class="eyebrow">ANÁLISIS LOCAL</p>','<div id="cert-language"></div><p class="eyebrow">ANÁLISIS LOCAL</p>');
+verifyTranslations(htmlMessageKeys(localWithLanguage),dictionaries);
+const localizedHTML=htmlCopy(localWithLanguage,dictionaries);
+await writeFile(resolve(folder,'local.html'),localizedHTML,'utf8');
+files.push({name:'web/preview-certificates/local.html',content:localizedHTML});
+const assets=['language.js','preview-certificates/certificates.js','preview-certificates/certificates-core.js','preview-certificates/certificates.css','preview-certificates/example-report.json','preview-web-extractor/extractor-core.js','preview-web-extractor/extractor.css','src/styles/global.css'];
+for(const asset of assets){
+  const raw=await readFile(resolve(dist,asset));
+  const content=asset.endsWith('.js')&&asset!=='language.js'?jsCopy(raw.toString('utf8'),null,asset,dictionaries):raw;
+  files.push({name:'web/'+asset,content});
+}
 for(const [name,content] of [['probe-core.mjs',engine],['pqc-probe.mjs',pqc],['local-server.mjs',server],['launcher.cmd',launcher]]){await writeFile(resolve(folder,'local-source',name+'.txt'),content,'utf8');}
 const zip=createZip(files);await writeFile(resolve(folder,'motor-local-certificados.zip'),zip);await writeFile(resolve(folder,'motor-local-certificados.sha256'),createHash('sha256').update(zip).digest('hex')+'  motor-local-certificados.zip\n');
 console.log('CERTIFICATES_PACKAGE='+files.length+' archivos · '+zip.length+' bytes');

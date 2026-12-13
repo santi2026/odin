@@ -2,3 +2,12 @@
 
 .wx-page [hidden]{display:none!important}.wx-page [role=tabpanel]{margin-bottom:1rem}.wx-page ol{font-size:.85rem;line-height:1.75;padding-left:1.4rem}.wx-page li{margin:.5rem 0}.wx-page code{overflow-wrap:anywhere}.wx-page #cert-source{margin-top:1rem}
 .cert-consultants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}.cert-consultants article,.cert-pqc-box{padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface-2);min-width:0;overflow-wrap:anywhere}.cert-consultants h3,.cert-pqc-box h3{margin:.4rem 0;font:400 1.2rem Georgia,serif}.cert-consultants small{color:var(--gold);font-size:.75rem}.cert-consultants p,.cert-pqc-box p{font-size:.85rem;line-height:1.6}.cert-pqc-box{margin:1rem 0}.cert-pqc-scroll{overflow:auto}.cert-pqc-table{border-collapse:collapse;width:100%;font-size:.75rem}.cert-pqc-table th,.cert-pqc-table td{text-align:left;padding:.6rem;border-bottom:1px solid var(--line);min-width:120px;vertical-align:top;overflow-wrap:anywhere}.cert-pqc-table th{color:var(--muted)}@media(max-width:650px){.cert-consultants{grid-template-columns:1fr}}
+#cert-language { float:right; margin:0 0 .75rem 1rem; }
+#cert-language select {
+  font:inherit;
+  color:var(--text);
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:.5rem;
+  padding:.55rem .65rem;
+}

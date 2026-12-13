@@ -54,8 +54,7 @@ function seasonalLabel(city, now = new Date()) {
   const offsets = new Set(); const year = now.getUTCFullYear();
   for (let month = 0; month < 12; month++) offsets.add(offsetMinutes(city.zone, new Date(Date.UTC(year, month, 15, 12))));
   if (offsets.size === 1) return 'Sin cambio estacional';
-  const name = new Intl.DateTimeFormat('es-ES', { timeZone:city.zone, timeZoneName:'long' }).formatToParts(now).find(part => part.type === 'timeZoneName')?.value.toLowerCase() || '';
-  return name.includes('verano') ? 'Horario de verano' : 'Horario estándar';
+  return offsetMinutes(city.zone, now) === Math.max(...offsets) ? 'Horario de verano' : 'Horario estándar';
 }
 function coord(value, positive, negative) { return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}`; }
 function cityState(city, now = new Date()) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {parse} from 'parse5';
-import {htmlCopy, jsCopy} from './localize.mjs';
+import {htmlCopy, jsCopy, verifyTranslations} from './localize.mjs';
 
 const dictionaries = {
   ca: {'Desar canvis': 'Desa els canvis', 'Fitxer {0} carregat': 'S’ha carregat {0}', 'Local sense compte': 'Mode local', 'Escriu aquí': 'Escriu aquí'},
@@ -58,4 +58,11 @@ const alertModule = "import {submitMasterAlert} from './master-alert.js?v=4&prof
 const localizedAlert = jsCopy(alertModule, null, 'alert-sources.js', dictionaries, 'release');
 assert.match(localizedAlert, /master-alert\.js\?v=4&profiles=2&idioma=release/);
 assert.match(localizedAlert, /title:'Desar canvis'/);
+assert.doesNotThrow(() => verifyTranslations(['Fitxer {0} carregat'][Symbol.iterator](), dictionaries));
+assert.throws(() => verifyTranslations(['Fitxer {0} carregat'][Symbol.iterator](), {
+  ca: dictionaries.ca, en: {},
+}), /en · Fitxer \{0\} carregat/);
+assert.throws(() => verifyTranslations(['Fitxer {0} carregat'], {
+  ca: dictionaries.ca, en: {'Fitxer {0} carregat':'Loaded file'},
+}), /en · Fitxer \{0\} carregat/);
 console.log('LOCALIZATION_TESTS=PASS');

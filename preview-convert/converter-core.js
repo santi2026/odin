@@ -13,7 +13,18 @@ export const categories=[
   {id:'power',label:'Potencia',icon:'W',units:[factorUnit('w','Vatios','W',1),factorUnit('kw','Kilovatios','kW',1000),factorUnit('cv','Caballos de vapor','CV',735.49875),factorUnit('hp','Horsepower mecánico','hp',745.699871582)],defaults:['kw','cv']},
   {id:'pressure',label:'Presión',icon:'P',units:[factorUnit('pa','Pascales','Pa',1),factorUnit('kpa','Kilopascales','kPa',1000),factorUnit('bar','Bares','bar',1e5),factorUnit('atm','Atmósferas','atm',101325),factorUnit('psi','Libras por pulgada cuadrada','psi',6894.757293168),factorUnit('mmhg','Milímetros de mercurio','mmHg',133.322387415)],defaults:['bar','psi']},
   {id:'angle',label:'Ángulos',icon:'∠',units:[factorUnit('deg','Grados','°',Math.PI/180),factorUnit('rad','Radianes','rad',1),factorUnit('grad','Gradianes','gon',Math.PI/200),factorUnit('turn','Vueltas','rev',Math.PI*2)],defaults:['deg','rad']},
-  {id:'currency',label:'Divisas',icon:'€',manual:true,units:[['EUR','Euro','€'],['USD','Dólar estadounidense','$'],['GBP','Libra esterlina','£'],['JPY','Yen japonés','¥'],['CHF','Franco suizo','CHF'],['CNY','Yuan chino','CN¥'],['CAD','Dólar canadiense','CA$'],['AUD','Dólar australiano','A$'],['MXN','Peso mexicano','MX$'],['BRL','Real brasileño','R$']].map(([id,label,symbol])=>({id,label,symbol})) ,defaults:['EUR','USD']}
+  {id:'currency',label:'Divisas',icon:'€',manual:true,units:[
+    {id:'EUR',label:'Euro',symbol:'€'},
+    {id:'USD',label:'Dólar estadounidense',symbol:'$'},
+    {id:'GBP',label:'Libra esterlina',symbol:'£'},
+    {id:'JPY',label:'Yen japonés',symbol:'¥'},
+    {id:'CHF',label:'Franco suizo',symbol:'CHF'},
+    {id:'CNY',label:'Yuan chino',symbol:'CN¥'},
+    {id:'CAD',label:'Dólar canadiense',symbol:'CA$'},
+    {id:'AUD',label:'Dólar australiano',symbol:'A$'},
+    {id:'MXN',label:'Peso mexicano',symbol:'MX$'},
+    {id:'BRL',label:'Real brasileño',symbol:'R$'}
+  ] ,defaults:['EUR','USD']}
 ];
 
 export function categoryById(id){return categories.find(category=>category.id===id)||categories[0]}
