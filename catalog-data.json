@@ -25,7 +25,7 @@
     {
       "id": "U05", "order": 5, "slug": "temporizador-cronometro", "category": "Tiempo", "name": "Temporizador y cronómetro",
       "description": "Programa una cuenta atrás o mide el tiempo transcurrido.", "status": "available", "href": "/preview-timer/", "cover": "timer", "icon": "⏱", "featured": true,
-      "preview": "<b id=\"live-timer-cover\">25:00</b><span id=\"live-timer-state\">Preparado</span>"
+      "preview": "<div class=\"focus-ring timer-cover-ring\"><b id=\"live-timer-cover\">25:00</b></div><span id=\"live-timer-state\">Preparado</span>"
     },
     {
       "id": "U06", "order": 6, "slug": "concentracion-pomodoro", "category": "Tiempo", "name": "Concentración · Pomodoro",

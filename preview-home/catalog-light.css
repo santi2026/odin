@@ -79,10 +79,28 @@ html[data-theme="light"] .catalog-v2 .certificate-cover-mark span {
   color: var(--cover-ink);
 }
 
-html[data-theme="light"] .catalog-v2 .tool-cover :is(.focus-ring, .moon-orbit) {
+html[data-theme="light"] .catalog-v2 .tool-cover .moon-orbit {
   border-color: var(--cover-line);
 }
 
-html[data-theme="light"] .catalog-v2 .tool-cover .focus-ring {
-  border-top-color: var(--cover-ink);
+.cover-timer .cover-preview {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+}
+
+.cover-timer .timer-cover-ring {
+  border-color: #efc978;
+}
+
+.cover-timer .timer-cover-ring b {
+  font-size: 1.15rem;
+}
+
+html[data-theme="light"] .catalog-v2 .cover-focus .focus-ring {
+  border-color: #73d6b8;
+}
+
+html[data-theme="light"] .catalog-v2 .cover-timer .timer-cover-ring {
+  border-color: #d3a758;
 }
