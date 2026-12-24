@@ -2,6 +2,7 @@ import {COUNTDOWN_MAX,ageForOccurrence,anniversaryYears,categoryInfo,nextOccurre
 import {countdownEventName,isGeneralEventEnabled,nextGeneralEvents} from '/countdown-general.js?v=2&profiles=2';
 import {calendarLabel} from '/calendar-data.js?v=3';
 import {language,locale,say} from '../language.js';
+import {westernSign} from '../preview-zodiac/zodiac-core.js';
 
 const $=selector=>document.querySelector(selector);
 let state=readCountdownState(),editingId=null,activeFilter='all';
@@ -24,8 +25,9 @@ function itemDetail(item){
   if(item.general)return calendarLabel(item.detail||'Calendario',language);
   if(item.category==='birthday'){
     const age=ageForOccurrence(item,item.occurrenceYear);
-    if(age!==null)return say(`Cumple ${age} ${age===1?'año':'años'}`,`Fa ${age} ${age===1?'any':'anys'}`,`Turns ${age}`);
-    if(item.yearKnown===false)return say('Edad no indicada','Edat no indicada','Age not specified');
+    const sign=westernSign(item.month,item.day);
+    const ageText=age!==null?say(`Cumple ${age} ${age===1?'año':'años'}`,`Fa ${age} ${age===1?'any':'anys'}`,`Turns ${age}`):say('Edad no indicada','Edat no indicada','Age not specified');
+    return `${ageText} · ${sign.symbol} ${sign.name}`;
   }
   if(item.category==='anniversary'){
     const years=anniversaryYears(item,item.occurrenceYear);

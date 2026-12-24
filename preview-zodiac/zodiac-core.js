@@ -1,8 +1,8 @@
 const WESTERN=[
-  ['Capricornio',12,22,'♑','Tierra','Cardinal'],['Acuario',1,20,'♒','Aire','Fijo'],['Piscis',2,19,'♓','Agua','Mutable'],
+  ['Acuario',1,20,'♒','Aire','Fijo'],['Piscis',2,19,'♓','Agua','Mutable'],
   ['Aries',3,21,'♈','Fuego','Cardinal'],['Tauro',4,20,'♉','Tierra','Fijo'],['Géminis',5,21,'♊','Aire','Mutable'],
   ['Cáncer',6,21,'♋','Agua','Cardinal'],['Leo',7,23,'♌','Fuego','Fijo'],['Virgo',8,23,'♍','Tierra','Mutable'],
-  ['Libra',9,23,'♎','Aire','Cardinal'],['Escorpio',10,23,'♏','Agua','Fijo'],['Sagitario',11,22,'♐','Fuego','Mutable']
+  ['Libra',9,23,'♎','Aire','Cardinal'],['Escorpio',10,23,'♏','Agua','Fijo'],['Sagitario',11,22,'♐','Fuego','Mutable'],['Capricornio',12,22,'♑','Tierra','Cardinal']
 ];
 const ANIMALS=['Rata','Buey','Tigre','Conejo','Dragón','Serpiente','Caballo','Cabra','Mono','Gallo','Perro','Cerdo'];
 const ANIMAL_SYMBOLS=['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
@@ -19,7 +19,7 @@ const DAY=86400000,SYNODIC_MONTH=29.530588853,NEW_MOON_EPOCH=Date.UTC(2000,0,6,1
 const pad=value=>String(value).padStart(2,'0');
 export const isoDate=(year,month,day)=>`${year}-${pad(month)}-${pad(day)}`;
 export function parseLocalDate(value){const [year,month,day]=String(value).split('-').map(Number);return new Date(year,month-1,day,12)}
-export function westernSign(month,day){const key=month*100+day;let result=WESTERN[0];for(const sign of WESTERN)if(key>=sign[1]*100+sign[2])result=sign;return{name:result[0],symbol:result[3],element:result[4],modality:result[5]}}
+export function westernSign(month,day){const key=month*100+day;let result=WESTERN.at(-1);for(const sign of WESTERN)if(key>=sign[1]*100+sign[2])result=sign;return{name:result[0],symbol:result[3],element:result[4],modality:result[5]}}
 export function chineseYearForDate(date){
   const parts=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric'}).formatToParts(date);
   const year=Number(parts.find(part=>part.type==='relatedYear')?.value||parts.find(part=>part.type==='year')?.value);
