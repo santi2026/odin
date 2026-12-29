@@ -2762,7 +2762,11 @@
     "Zodiacos y tradiciones": "Zodiacs i tradicions",
     "Zodiacos y tradiciones · ODÍN": "Zodiacs i tradicions · ODÍN",
     "Zona horaria": "Zona horària",
-    "Zona horaria del dispositivo": "Zona horària del dispositiu"
+    "Zona horaria del dispositivo": "Zona horària del dispositiu",
+    "Verificación en dos pasos": "Verificació en dos passos",
+    "Verificació en dos passos": "Verificació en dos passos",
+    "Two-step verification": "Verificació en dos passos",
+    "MFA QR": "QR de verificació MFA"
   },
   "en": {
     ", texto en": ", text in",
@@ -5527,6 +5531,10 @@
     "Zodiacos y tradiciones": "Zodiacs and traditions",
     "Zodiacos y tradiciones · ODÍN": "Zodiacos and traditions · ODÍN",
     "Zona horaria": "Time zone",
-    "Zona horaria del dispositivo": "Time zone of the device"
+    "Zona horaria del dispositivo": "Time zone of the device",
+    "Verificación en dos pasos": "Two-step verification",
+    "Verificació en dos passos": "Two-step verification",
+    "Two-step verification": "Two-step verification",
+    "MFA QR": "MFA verification QR"
   }
 }

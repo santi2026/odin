@@ -7,7 +7,7 @@ const messages = {
   507: 'La cuenta ha alcanzado el espacio de sincronización disponible en la Raspberry.',
 };
 export async function accountRequest(path, {data, user, fetcher = fetch} = {}) {
-  if (!['session', 'login', 'logout', 'sync'].includes(path)) throw new Error('Operación de cuenta no admitida.');
+  if (!['session', 'login', 'logout', 'sync','mfa/configure','mfa/finish','mfa/cancel','mfa/status','mfa/rotate','mfa/revoke-others'].includes(path)) throw new Error('Operación de cuenta no admitida.');
   if (path === 'sync' && !user?.id) throw new Error('Inicia sesión antes de sincronizar.');
   const headers = {Accept: 'application/json'};
   if (data !== undefined) headers['Content-Type'] = 'application/json';
@@ -20,7 +20,7 @@ export async function accountRequest(path, {data, user, fetcher = fetch} = {}) {
       redirect: 'error', signal: AbortSignal.timeout(12_000),
     });
   } catch { throw Object.assign(new Error('No hay conexión con Izar. Tus datos siguen guardados en este dispositivo.'), {status: 0}); }
-  if (!response.ok) throw Object.assign(new Error(messages[response.status] || 'Izar no está disponible. Puedes seguir utilizando tus datos en este dispositivo.'), {status: response.status});
+  if (!response.ok) {let detail={};try{detail=await response.json()}catch{}throw Object.assign(new Error(messages[response.status] || 'Izar no está disponible. Puedes seguir utilizando tus datos en este dispositivo.'), {status: response.status,code:detail.error});}
   if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Izar ha devuelto una respuesta no válida.');
   return response.json();
 }
